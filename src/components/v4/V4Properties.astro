@@ -35,7 +35,7 @@ if (codes.length > 0) {
       cards = codes
         .map((code) => list.find((c) => c?.code === code))
         .filter((c) => c && c.status === 'live' && (c.kind === 'sale' || c.kind === 'rent') && !c._disabled)
-        .slice(0, 4)
+        .slice(0, 5)
         .map((c) => ({
           href: `${SITE}/properties/${c.code}${String(c.code).includes('-') ? '-b' : 'b'}/?from=mv-${slug}`,
           name: String(c.name ?? ''),
