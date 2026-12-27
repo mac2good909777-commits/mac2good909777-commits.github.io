@@ -122,6 +122,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .cell .q.ok,.pc .pq.ok{color:#2e7d4f}.cell .q.ok b,.pc .pq.ok b{color:#2e7d4f}
 .cell .q small{font-size:10.5px}
 .pc .okb{color:#2e7d4f}
+.pc>summary::after{order:1}.pc>summary .mid{order:2}
+.pc[open] .pg{white-space:pre-line}
+.pc li.win{background:linear-gradient(90deg,#e3f6e8,#f4fbf5);border-top-color:#bfe5c9;border-radius:8px;padding:0 6px}
+.pc li.win .pg{font-weight:700;color:#1f6b3d}
+.pc .wb{flex:none;font-size:11.5px;font-weight:700;color:#fff;background:#3c9a5f;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.pc .lok{background:#e3f6e8;color:#1f6b3d;font-weight:700;border-radius:6px;padding:0 5px}.pc .lok small{font-weight:400;font-size:11px}
+.pc .pw{font-size:12px;font-weight:700;color:#fff;background:#3c9a5f;border-radius:999px;padding:1px 8px}
+.hof{grid-column:1/-1;background:linear-gradient(135deg,#fff6d6,#e7f7ea);border:1.5px solid #f2d24b;border-radius:14px;padding:10px 14px}
+.hof h3{margin:0 0 6px;font-size:16px}
+.hof ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.hof li{display:flex;gap:8px;align-items:baseline;font-size:14px}
+.hof li b{flex:none}.hof li span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hof li small{flex:none;color:var(--mute);font-size:12px}
+.hof li.big span{font-weight:700;color:#1f6b3d}
 .cell .lg{font-size:11.5px;color:#6b5a3a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #e_log{min-height:90px}
 .cell .ln{display:flex;gap:4px;align-items:flex-start}
@@ -355,10 +369,11 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m,s:x.s||'',q1:x.q1||'',q2:x.q2||'',q3:x.q3||'',d:x.d||{}})),at:firebase.firestore.FieldValue.serverTimestamp()});
   const push=()=>Promise.all([db.doc('users/'+U.uid).set({S,at:firebase.firestore.FieldValue.serverTimestamp()}),db.doc('shared/'+U.uid).set(pub())]).then(()=>$('msg').textContent='已同步到雲端。').catch(e=>$('msg').textContent='同步失敗，已先存在這台裝置：'+e.code);
   const QL=x=>[['1月','s'],['3月','q1'],['6月','q2'],['9月','q3']].filter(([,k])=>x[k]).map(([t,k])=>`<span class="pq${DN(x,k)?' ok':''}"><b>${DN(x,k)?'✓':''}${t}</b> ${esc(x[k])}</span>`).join('');
-  const IT=x=>{const tag=`<i style="background:var(--c${/^\d$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,row=`${tag}<span class="pg">${DN(x,'g')?'<b class="okb">✓</b> ':''}${LNS(x).length<2?esc(x.g):LNS(x).map((t,j)=>`${j?'\n':''}${DN(x,'l'+j)?'<b class="okb">✓</b>':'・'}${esc(t)}`).join('')}</span>${x.m?`<small>${esc(x.m)}月</small>`:''}`,q=QL(x);return q?`<li><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li><div class="pr">${row}</div></li>`};
-  const card=p=>{const it=p.items||[];return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 個目標</span>${p.mid?`<span class="mid">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的目標</li>'}</ul>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:34px;padding:4px 12px;font-size:13px;margin-top:8px">刪除這張（管理者）</button>`:''}</details>`};
+  const IT=x=>{const tag=`<i style="background:var(--c${/^\d$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,row=`${tag}<span class="pg">${DN(x,'g')?'<b class="okb">✓</b> ':''}${LNS(x).length<2?esc(x.g):LNS(x).map((t,j)=>`${j?'\n':''}${DN(x,'l'+j)?`<span class="lok">✓ ${esc(t)} <small>${DT(DN(x,'l'+j))}</small></span>`:'・'+esc(t)}`).join('')}</span>${DN(x,'g')?`<span class="wb">🏆 ${DT(DN(x,'g'))} 達成</span>`:x.m?`<small>${esc(x.m)}月</small>`:''}`,q=QL(x),W=DN(x,'g')?' class="win"':'';return q?`<li${W}><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li${W}><div class="pr">${row}</div></li>`};
+  const ACH=p=>{const r=[];(p.items||[]).forEach(x=>{if(DN(x,'g'))r.push({t:LNS(x).join('、'),d:DN(x,'g'),big:1});LNS(x).forEach((t,j)=>{if(DN(x,'l'+j))r.push({t,d:DN(x,'l'+j)})});['s','q1','q2','q3'].forEach(k=>{if(x[k]&&DN(x,k))r.push({t:x[k],d:DN(x,k)})})});return r};
+  const card=p=>{const it=p.items||[];return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 個目標</span>${ACH(p).length?`<span class="pw">🏆 已達成 ${ACH(p).length}</span>`:''}${p.mid?`<span class="mid">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的目標</li>'}</ul>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:34px;padding:4px 12px;font-size:13px;margin-top:8px">刪除這張（管理者）</button>`:''}</details>`};
   cloud={save(){clearTimeout(t);t=setTimeout(push,800)},
-    wall(){$('wall').innerHTML='<p class="tip">讀取中…</p>';db.collection('shared').get().then(q=>{const a=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>(p.items&&p.items.length)||p.mid);$('wall').innerHTML=a.length?a.map(card).join(''):'<p class="note">還沒有人共享目標。</p>'}).catch(()=>{$('wall').innerHTML='<p class="note">Mac 核准你之後，這裡就會出現大家共享的目標。</p>'})},
+    wall(){$('wall').innerHTML='<p class="tip">讀取中…</p>';db.collection('shared').get().then(q=>{const a=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>(p.items&&p.items.length)||p.mid);const hof=a.flatMap(p=>ACH(p).map(o=>Object.assign({n:p.name||p.email||''},o))).sort((x,y)=>y.d.localeCompare(x.d)).slice(0,8);$('wall').innerHTML=a.length?(hof.length?`<div class="hof"><h3>🎉 最新達成</h3><ul>${hof.map(o=>`<li class="${o.big?'big':''}"><b>${esc(o.n)}</b><span>${o.big?'🏆 ':'✓ '}${esc(o.t)}</span><small>${DT(o.d)}</small></li>`).join('')}</ul></div>`:'')+a.map(card).join(''):'<p class="note">還沒有人共享目標。</p>'}).catch(()=>{$('wall').innerHTML='<p class="note">Mac 核准你之後，這裡就會出現大家共享的目標。</p>'})},
     admin(){db.collection('requests').get().then(q=>{$('reqs').innerHTML=q.docs.map(d=>{const r=d.data();return `<div><span>${esc(r.name||'')}　${esc(d.id)}</span><span><button type="button" data-ok="${esc(d.id)}">核准</button> <button type="button" class="g" data-no="${esc(d.id)}">略過</button></span></div>`}).join('')||'<p class="tip">沒有待核准的人。</p>'});
       db.collection('members').get().then(q=>{$('mems').innerHTML=q.docs.map(d=>`<div><span>${esc(d.data().name||'')}　${esc(d.id)}</span><button type="button" class="g" data-rm="${esc(d.id)}">移除</button></div>`).join('')||'<p class="tip">還沒有核准任何人。</p>'})}};
   $('wall').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.confirm){db.doc('shared/'+b.dataset.del).delete().then(()=>cloud.wall()).catch(err=>{$('msg').textContent='刪除失敗：'+err.code})}else{b.dataset.confirm=1;b.textContent='再按一次確認刪除'}});
