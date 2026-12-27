@@ -36,13 +36,16 @@ ol.how li{margin:2px 0}
 .cell .q{font-size:12px;color:#5d6368;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cell .q b{font-weight:700;color:var(--ink);margin-inline-end:2px}
 .cell.empty .g{color:var(--mute);font-weight:400}
-.cell.mid{background:radial-gradient(120% 90% at 30% 15%,#ffb36b 0%,#ff7f50 55%,#e8553a 100%);color:#fff;border:0;border-radius:20px;transform:scale(1.05);z-index:1;justify-content:center;align-items:center;text-align:center;box-shadow:0 12px 26px rgba(232,85,58,.42),0 3px 0 #c9452c,inset 0 2px 0 rgba(255,255,255,.45),inset 0 -6px 14px rgba(150,40,20,.25);text-shadow:0 1px 2px rgba(120,30,10,.35)}
+.cell.mid{--m1:#ffb36b;--m2:#ff7f50;--m3:#e8553a;--md:#c9452c;--mr:232,85,58;background:radial-gradient(120% 90% at 30% 15%,var(--m1) 0%,var(--m2) 55%,var(--m3) 100%);color:#fff;border:0;border-radius:20px;transform:scale(1.05);z-index:1;justify-content:center;align-items:center;text-align:center;box-shadow:0 12px 26px rgba(var(--mr),.42),0 3px 0 var(--md),inset 0 2px 0 rgba(255,255,255,.45),inset 0 -6px 14px rgba(150,40,20,.25);text-shadow:0 1px 2px rgba(120,30,10,.35)}
 .cell.mid::before{content:'';position:absolute;inset:5px;border:1.5px dashed rgba(255,255,255,.55);border-radius:15px;pointer-events:none}
-.cell.mid .cat{background:#fff;color:#d9532f;text-shadow:none;border-radius:999px;padding:2px 10px;font-size:12.5px;letter-spacing:.05em}
+.cell.mid .cat{background:#fff;color:var(--md);text-shadow:none;border-radius:999px;padding:2px 10px;font-size:12.5px;letter-spacing:.05em}
 .cell.mid .cat::before{content:'★ '}
 .cell.mid .g{font-size:clamp(15px,2.4vw,19px)}
-.cell.mid.on{box-shadow:0 0 0 3px var(--yd),0 12px 26px rgba(232,85,58,.42)}
-.cell.mid .sh{color:#d9532f}
+.cell.mid.on{box-shadow:0 0 0 3px var(--yd),0 12px 26px rgba(var(--mr),.42)}
+.cell.mid .sh{color:var(--md)}
+.mcs{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:10px 0 4px;font-size:14px}
+.mcs button{width:34px;height:34px;min-height:0;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.mcs button[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink)}
 .cell.mid .g{-webkit-line-clamp:5}
 .calc{margin:16px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .calc h2{font-size:20px;margin:0 0 4px}
@@ -254,6 +257,8 @@ const SUG=[
  [['完成玉山登頂','登頂','完成兩次訓練登山','開始每週爬樓梯','查申請入園日期'],['學會一項新技能（攝影、樂器、語言）','完成一個作品','每週練習 2 次','報名課程','選定要學的項目'],['完成一次單車環島或長程挑戰','出發','完成 100 公里騎乘','每週騎 1 次','準備裝備']]];
 SUG[9]=[['業績達 300 萬，送自己一支名錶','業績累計 225 萬，去專櫃試戴','業績累計 150 萬','業績累計 75 萬，照片設成手機桌布','選好款式、記下價格'],['成交 10 件，換一台新車','成交 8 件，預約試駕','成交 5 件','成交 2 件','把車型照片貼在辦公桌'],['存滿 30 萬旅費，年底出國犒賞自己','存到 22 萬，訂機票','存到 15 萬','存到 7.5 萬','開旅費專戶，每月存 2.5 萬']];
 const CL=x=>x.c==='8'?(x.cn||'自訂'):CAT[x.c];
+const MC={orange:['#ffb36b','#ff7f50','#e8553a','#c9452c','232,85,58','橘'],red:['#ff8a8a','#e5484d','#b4232a','#8f1a20','180,35,42','紅'],blue:['#7cc4ff','#3b82f6','#1d4ed8','#1e3a8a','29,78,216','藍'],green:['#8ee0a8','#34a865','#1f7a47','#155c35','31,122,71','綠'],purple:['#c9a7ff','#8b5cf6','#6d28d9','#4c1d95','109,40,217','紫'],gold:['#ffe08a','#f5b82e','#c88a0a','#8a5d00','200,138,10','金'],navy:['#5b6b8c','#2f3b55','#1b2335','#0d1220','27,35,53','墨']};
+const MCV=k=>{const c=MC[k]||MC.orange;return `--m1:${c[0]};--m2:${c[1]};--m3:${c[2]};--md:${c[3]};--mr:${c[4]}`};
 const MIDS=['客戶想到台中廠房就想到我的人','業績翻倍、身體更好、家人更常見到我','每天都很踏實，年底不後悔'];
 const POS=[0,1,2,3,5,6,7,8];
 const KEY='ruihe-goal-2027-grid';
@@ -286,7 +291,7 @@ function grid(){
   legend();{const n=S.cells.length+1,Z='零一二三四五六七八九十';$('nX').textContent=n<=10?Z[n]:n<20?'十'+Z[n-10]:String(n)}ttl();
   let h='';
   for(let p=0;p<9;p++){
-    if(p===4){h+=`<button type="button" class="cell mid${cur===99?' on':''}" data-i="99">${S.midSh&&S.mid?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">2027 年底的我</span><span class="g">${S.mid?esc(S.mid):'點這裡寫一句話'}</span></button>`;continue}
+    if(p===4){h+=`<button type="button" class="cell mid${cur===99?' on':''}" data-i="99" style="${MCV(S.midC)}">${S.midSh&&S.mid?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">2027 年底的我</span><span class="g">${S.mid?esc(S.mid):'點這裡寫一句話'}</span></button>`;continue}
     h+=cellH(POS.indexOf(p));
   }
   for(let i=8;i<S.cells.length;i++)h+=cellH(i);
@@ -296,9 +301,10 @@ function cellH(i){const x=S.cells[i],has=!!x.g;const bg=x.c!==''?`background:var
     return `<div role="button" tabindex="0" class="cell${has?'':' empty'}${cur===i?' on':''}${has&&DN(x,'g')?' fin':''}" data-i="${i}" style="${bg}">${x.sh&&has?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">${x.c!==''?esc(CL(x)):'目標 '+(i+1)}</span><span class="g">${has?GL(x):(x.c!==''?'點我，選一個建議':'點這裡填寫')}</span>${has?`<span class="m${DN(x,'g')?' fin':''}"><i class="ck" data-ck="g" role="checkbox" aria-checked="${!!DN(x,'g')}" title="打勾表示達成">${DN(x,'g')?'✓':''}</i>${DN(x,'g')?`${DT(DN(x,'g'))} 達成`:x.m?`${x.m} 月完成`:'達成打勾'}</span>`:''}${QS(x)}${x.log&&x.log.trim()?`<span class="lg">📝 ${esc(x.log.trim().split('\n').pop())}</span>`:''}</div>`}
 function editor(){
   if(cur===99){
-    $('ed').innerHTML=`<h2>2027 年底的我</h2><p class="tip">想像 12 月 31 日回頭看這一年，你希望自己是什麼樣子？一句話也可以，寫得越具體越有畫面。</p><div class="chips">${MIDS.map((t,j)=>`<button type="button" class="chip" data-m="${j}">${esc(t)}</button>`).join('')}</div><textarea id="e_mid" placeholder="例：在台中工業區被客戶記得的廠房顧問，身體更好，家人也更常見到我">${esc(S.mid)}</textarea><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回九宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
+    $('ed').innerHTML=`<h2>2027 年底的我</h2><p class="tip">想像 12 月 31 日回頭看這一年，你希望自己是什麼樣子？一句話也可以，寫得越具體越有畫面。</p><div class="chips">${MIDS.map((t,j)=>`<button type="button" class="chip" data-m="${j}">${esc(t)}</button>`).join('')}</div><textarea id="e_mid" placeholder="例：在台中工業區被客戶記得的廠房顧問，身體更好，家人也更常見到我">${esc(S.mid)}</textarea><div class="mcs"><span>顏色</span>${Object.entries(MC).map(([k,c])=>`<button type="button" data-mc="${k}" title="${c[5]}" aria-label="${c[5]}" aria-pressed="${(S.midC||'orange')===k}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('')}</div><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回九宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
     $('e_mid').addEventListener('input',e=>{S.mid=e.target.value;grid();save()});
     $('ed').querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{S.mid=MIDS[+b.dataset.m];grid();save();editor()}));
+    $('ed').querySelectorAll('[data-mc]').forEach(b=>b.addEventListener('click',()=>{S.midC=b.dataset.mc;grid();save();editor()}));
     $('e_msh').addEventListener('change',e=>{S.midSh=e.target.checked;grid();save()});
   }else if(cur>=0){
     const x=S.cells[cur],sg=x.c!==''&&SUG[x.c]?SUG[x.c]:null,k0=sg&&sg[x.src]?+x.src:0,ex=sg?{g:sg[k0][0],q3:sg[k0][1],q2:sg[k0][2],q1:sg[k0][3],s:sg[k0][4]}:(x.c==='8'?{g:'寫下你的目標',q3:'',q2:'',q1:'',s:''}:{g:'先選分類，下面會出現建議',q3:'',q2:'',q1:'',s:''});
@@ -369,12 +375,12 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   addEventListener('focus',()=>{if(!pend)return;pend=false;setTimeout(()=>{const u=au.currentUser;if(u&&(!U||U.uid!==u.uid))show(u)},1200)});
   $('login').addEventListener('click',signIn);
   let t=null,U=null,ADMIN=false;
-  const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m,s:x.s||'',q1:x.q1||'',q2:x.q2||'',q3:x.q3||'',d:x.d||{}})),at:firebase.firestore.FieldValue.serverTimestamp()});
+  const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',midC:S.midC||'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m,s:x.s||'',q1:x.q1||'',q2:x.q2||'',q3:x.q3||'',d:x.d||{}})),at:firebase.firestore.FieldValue.serverTimestamp()});
   const push=()=>Promise.all([db.doc('users/'+U.uid).set({S,at:firebase.firestore.FieldValue.serverTimestamp()}),db.doc('shared/'+U.uid).set(pub())]).then(()=>$('msg').textContent='已同步到雲端。').catch(e=>$('msg').textContent='同步失敗，已先存在這台裝置：'+e.code);
   const QL=x=>[['1月','s'],['3月','q1'],['6月','q2'],['9月','q3']].filter(([,k])=>x[k]).map(([t,k])=>`<span class="pq${DN(x,k)?' ok':''}"><b>${DN(x,k)?'✓':''}${t}</b> ${esc(x[k])}</span>`).join('');
   const IT=x=>{const tag=`<i style="background:var(--c${/^\d$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,row=`${tag}<span class="pg">${DN(x,'g')?'<b class="okb">✓</b> ':''}${LNS(x).length<2?esc(x.g):LNS(x).map((t,j)=>`${j?'\n':''}${DN(x,'l'+j)?`<span class="lok">✓ ${esc(t)} <small>${DT(DN(x,'l'+j))}</small></span>`:'・'+esc(t)}`).join('')}</span>${DN(x,'g')?`<span class="wb">🏆 ${DT(DN(x,'g'))} 達成</span>`:x.m?`<small>${esc(x.m)}月</small>`:''}`,q=QL(x),W=DN(x,'g')?' class="win"':'';return q?`<li${W}><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li${W}><div class="pr">${row}</div></li>`};
   const ACH=p=>{const r=[];(p.items||[]).forEach(x=>{if(DN(x,'g'))r.push({t:LNS(x).join('、'),d:DN(x,'g'),big:1});LNS(x).forEach((t,j)=>{if(DN(x,'l'+j))r.push({t,d:DN(x,'l'+j)})});['s','q1','q2','q3'].forEach(k=>{if(x[k]&&DN(x,k))r.push({t:x[k],d:DN(x,k)})})});return r};
-  const card=p=>{const it=p.items||[];return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 個目標</span>${ACH(p).length?`<span class="pw">🏆 已達成 ${ACH(p).length}</span>`:''}${p.mid?`<span class="mid">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的目標</li>'}</ul>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:34px;padding:4px 12px;font-size:13px;margin-top:8px">刪除這張（管理者）</button>`:''}</details>`};
+  const card=p=>{const it=p.items||[];return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 個目標</span>${ACH(p).length?`<span class="pw">🏆 已達成 ${ACH(p).length}</span>`:''}${p.mid?`<span class="mid" style="${(c=>`border-left-color:${c[3]};background:linear-gradient(135deg,${c[0]}55,${c[1]}66)`)(MC[p.midC]||MC.orange)}">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的目標</li>'}</ul>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:34px;padding:4px 12px;font-size:13px;margin-top:8px">刪除這張（管理者）</button>`:''}</details>`};
   cloud={save(){clearTimeout(t);t=setTimeout(push,800)},
     wall(){$('wall').innerHTML='<p class="tip">讀取中…</p>';db.collection('shared').get().then(q=>{const a=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>(p.items&&p.items.length)||p.mid);const hof=a.flatMap(p=>ACH(p).map(o=>Object.assign({n:p.name||p.email||''},o))).sort((x,y)=>y.d.localeCompare(x.d)).slice(0,8);$('wall').innerHTML=a.length?(hof.length?`<div class="hof"><h3>🎉 最新達成</h3><ul>${hof.map(o=>`<li class="${o.big?'big':''}"><b>${esc(o.n)}</b><span>${o.big?'🏆 ':'✓ '}${esc(o.t)}</span><small>${DT(o.d)}</small></li>`).join('')}</ul></div>`:'')+a.map(card).join(''):'<p class="note">還沒有人共享目標。</p>'}).catch(()=>{$('wall').innerHTML='<p class="note">Mac 核准你之後，這裡就會出現大家共享的目標。</p>'})},
     admin(){db.collection('requests').get().then(q=>{$('reqs').innerHTML=q.docs.map(d=>{const r=d.data();return `<div><span>${esc(r.name||'')}　${esc(d.id)}</span><span><button type="button" data-ok="${esc(d.id)}">核准</button> <button type="button" class="g" data-no="${esc(d.id)}">略過</button></span></div>`}).join('')||'<p class="tip">沒有待核准的人。</p>'});
