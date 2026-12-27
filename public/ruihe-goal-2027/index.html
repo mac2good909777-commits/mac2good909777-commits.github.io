@@ -289,7 +289,7 @@ ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_
 <details class="more"${x.q1||x.q2||x.q3||x.s?' open':''}><summary>從年底往回推每一季（選填，點開）</summary>
 <div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div><button type="button" class="g" id="qclr"${x.q1||x.q2||x.q3||x.s?'':' hidden'} style="min-height:36px;padding:4px 12px;font-size:13px;margin-top:8px">清除這區</button><p class="tip" style="margin:6px 0 0">淡色字是範例，有填的才會顯示在九宮格上。</p></details>
 <details class="more"${x.log?' open':''}><summary>過程紀錄（選填，點開）</summary><p class="tip" style="margin:4px 0 6px">隨手記下做了什麼、感覺如何，不用數字。這裡的內容不會共享，也不會出現在網頁上給任何人看。</p><textarea id="e_log" rows="4" placeholder="例：1/18 去花蓮兩天，手機只回急事&#10;2/22 臨時有案子，改到 3/1 去日月潭">${esc(x.log||'')}</textarea><button type="button" class="g" id="logd" style="min-height:36px;padding:4px 12px;font-size:13px;margin-top:6px">＋ 加今天日期</button></details>
-<div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" class="g up" id="upg">↑ 回九宮格</button><button type="button" id="nx">下一格</button></div>`;
+<div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" class="g up" id="upg">↑ 回九宮格</button><button type="button" id="nx">下一格</button></div><div style="text-align:end;margin-top:10px"><button type="button" class="g" id="delc" style="min-height:36px;padding:4px 14px;font-size:13px;color:#b5452f;border-color:#efc9bf">${S.cells.length>8?'刪除這格':'清空這格'}</button></div>`;
     $('qclr')&&$('qclr').addEventListener('click',()=>{x.q1=x.q2=x.q3=x.s='';if(x.d){x.d.q1=x.d.q2=x.d.q3=x.d.s=''}grid();save();editor();const d=$('ed').querySelector('details.more');if(d)d.open=true});
     ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor();if(k==='g'){const n=LNS(x).length;if(n!==+($('lnk').dataset.n||-1)){$('lnk').dataset.n=n;$('lnk').innerHTML=LK(x)}}$('qclr').hidden=!(x.q1||x.q2||x.q3||x.s)}));
     if(x.c==='0'||x.c==='4')$('ed').appendChild(CB);
@@ -298,8 +298,9 @@ ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_
     $('e_log').addEventListener('input',e=>{x.log=e.target.value;grid();save()});
     $('logd').addEventListener('click',()=>{const t=$('e_log'),d=new Date(),p=(d.getMonth()+1)+'/'+d.getDate()+' ';t.value=(t.value&&!t.value.endsWith('\n')?t.value+'\n':t.value)+p;x.log=t.value;t.focus();t.setSelectionRange(t.value.length,t.value.length);grid();save()});
     $('e_sh').addEventListener('change',e=>{x.sh=e.target.checked;grid();save()});
+    $('delc').addEventListener('click',e=>{const b=e.currentTarget;if(!b.dataset.c){b.dataset.c=1;b.textContent='再按一次確認';return}if(S.cells.length>8)S.cells.splice(cur,1);else S.cells[cur]=blank();cur=-1;grid();editor();save()});
     $('pv').addEventListener('click',()=>go(cur===0?99:cur-1));
-  }else{$('ed').innerHTML='<p class="tip" style="margin:0">點上面任一格開始，灰字都是參考範例。建議從中間黃格開始。</p>';return}
+  }else{$('ed').innerHTML='<p class="tip" style="margin:0">點上面任一格開始，灰字都是參考範例。建議從中間橘色格開始。</p>';return}
   $('upg')&&$('upg').addEventListener('click',()=>$('grid').scrollIntoView({block:'start'}));
   $('nx').addEventListener('click',()=>go(cur===99?0:cur>=S.cells.length-1?99:cur+1));
 }
