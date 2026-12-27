@@ -89,6 +89,31 @@ button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 .bar .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
 #msg{font-size:14px}
 #cfm{margin-top:14px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.up{display:none}
+@media(max-width:600px){
+header{padding:16px 0 14px;border-radius:0 0 18px 18px}
+.top{gap:10px}.top img{width:38px}
+h1{font-size:26px}
+.top label{margin-inline-start:0;width:100%}.top label input{flex:1;width:auto}
+ol.how{font-size:14px;padding-inline-start:1.1em;margin-top:10px}
+.auth{font-size:14px}
+.wrap{padding:0 12px}
+.legend{gap:5px;font-size:12px;margin:12px 0 8px}
+.grid{gap:5px}
+.cell{padding:7px;min-height:98px;border-radius:10px;gap:2px}
+.cell .cat{font-size:11px}
+.cell .g{font-size:13.5px;-webkit-line-clamp:4}
+.cell.mid .g{-webkit-line-clamp:6}
+.cell .m{font-size:11px}
+.cell .q,.cell .sh{display:none}
+.ed{padding:12px;border-radius:12px;scroll-margin-top:8px}
+.ed h2{font-size:18px}
+.back div{grid-template-columns:4.8em minmax(0,1fr)}
+.up{display:inline-flex}
+.bar{padding:8px 0}.bar .wrap{gap:6px}#msg{font-size:12px;width:100%}
+.bar button{min-height:40px;padding:6px 14px}
+.wall{grid-template-columns:minmax(0,1fr)}
+}
 </style></head><body>
 
 <header><div class="wrap">
@@ -184,7 +209,7 @@ function cellH(i){const x=S.cells[i],has=!!x.g;const bg=x.c!==''?`background:var
     return `<button type="button" class="cell${has?'':' empty'}${cur===i?' on':''}" data-i="${i}" style="${bg}">${x.sh&&has?'<span class="sh">共享</span>':''}<span class="cat">${x.c!==''?esc(CL(x)):'目標 '+(i+1)}</span><span class="g">${has?esc(x.g):'點這裡填寫'}</span>${x.m?`<span class="m">${x.m} 月完成</span>`:''}${x.s?`<span class="q">第一步：${esc(x.s)}</span>`:''}</button>`}
 function editor(){
   if(cur===99){
-    $('ed').innerHTML=`<h2>2027 年底的我</h2><p class="tip">想像 12 月 31 日回頭看這一年，你希望自己是什麼樣子？一句話就好。</p><textarea id="e_mid" placeholder="例：在台中工業區被客戶記得的廠房顧問，身體更好，家人也更常見到我">${esc(S.mid)}</textarea><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><span></span><button type="button" id="nx">下一格</button></div>`;
+    $('ed').innerHTML=`<h2>2027 年底的我</h2><p class="tip">想像 12 月 31 日回頭看這一年，你希望自己是什麼樣子？一句話就好。</p><textarea id="e_mid" placeholder="例：在台中工業區被客戶記得的廠房顧問，身體更好，家人也更常見到我">${esc(S.mid)}</textarea><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回九宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
     $('e_mid').addEventListener('input',e=>{S.mid=e.target.value;grid();save()});
     $('e_msh').addEventListener('change',e=>{S.midSh=e.target.checked;save()});
   }else if(cur>=0){
@@ -198,7 +223,7 @@ ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_
 <input id="e_g" value="${esc(x.g)}" placeholder="${esc(ex.g)}">
 <details class="more"${x.q1||x.q2||x.q3||x.s?' open':''}><summary>👉 點這裡展開：從年底往回推每一季（選填）</summary>
 <div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div></details>
-<div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" id="nx">下一格</button></div>`;
+<div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" class="g up" id="upg">↑ 回九宮格</button><button type="button" id="nx">下一格</button></div>`;
     ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor()}));
     if(x.c==='0'||x.c==='4')$('ed').appendChild(CB);
     $('ed').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const t=sg[+b.dataset.j];x.g=t[0];x.q3=t[1];x.q2=t[2];x.q1=t[3];x.s=t[4];grid();save();editor()}));
@@ -206,9 +231,10 @@ ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_
     $('e_sh').addEventListener('change',e=>{x.sh=e.target.checked;grid();save()});
     $('pv').addEventListener('click',()=>go(cur===0?99:cur-1));
   }else{$('ed').innerHTML='<p class="tip" style="margin:0">點上面任一格開始，灰字都是參考範例。建議從中間黃格開始。</p>';return}
+  $('upg')&&$('upg').addEventListener('click',()=>$('grid').scrollIntoView({block:'start'}));
   $('nx').addEventListener('click',()=>go(cur===99?0:cur>=S.cells.length-1?99:cur+1));
 }
-function go(i){cur=i;grid();editor();$('ed').scrollIntoView({block:'nearest'})}
+function go(i){cur=i;grid();editor();$('ed').scrollIntoView({block:matchMedia('(max-width:600px)').matches?'start':'nearest'})}
 $('addc').addEventListener('click',()=>{for(let k=0;k<3;k++)S.cells.push(blank());save();go(S.cells.length-3)});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)go(+b.dataset.i)});
 $('name').addEventListener('input',e=>{S.name=e.target.value;save()});
