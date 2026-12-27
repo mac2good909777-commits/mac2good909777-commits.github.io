@@ -149,7 +149,7 @@ ol.how{font-size:14px;padding-inline-start:1.1em;margin-top:10px}
 <button type="button" id="kput">帶入這一格目標</button>
 </details>
 </section>
-<div id="cfm" hidden><b>確定清除所有內容？</b> <button type="button" id="cy">清除</button> <button type="button" class="g" id="cn">取消</button></div>
+<div id="cfm" hidden><b>確定清除所有內容？雲端和共享的目標也會一起清掉。</b> <button type="button" id="cy">清除</button> <button type="button" class="g" id="cn">取消</button></div>
 </main>
 
 <div class="bar"><div class="wrap">
@@ -299,7 +299,7 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
 }else{$('login').addEventListener('click',()=>{$('msg').textContent='這個版本暫時無法登入，內容先存在這台裝置。'})}
 $('clear').addEventListener('click',()=>{$('cfm').hidden=false;$('cfm').scrollIntoView({block:'center'})});
 $('cn').addEventListener('click',()=>{$('cfm').hidden=true});
-$('cy').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}['k_inc','k_avg'].forEach(i=>CB.querySelector('#'+i).value='');CB.querySelector('#k_pct').value=50;S={name:'',mid:'',cells:Array.from({length:8},()=>({c:'',g:'',m:'',q3:'',q2:'',q1:'',s:'',sh:false}))};$('name').value='';cur=-1;$('cfm').hidden=true;grid();editor();scrollTo(0,0)});
+$('cy').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}['k_inc','k_avg'].forEach(i=>CB.querySelector('#'+i).value='');CB.querySelector('#k_pct').value=50;S={name:'',mid:'',cells:Array.from({length:8},()=>({c:'',g:'',m:'',q3:'',q2:'',q1:'',s:'',sh:false}))};$('name').value='';cur=-1;$('cfm').hidden=true;grid();editor();save();if(typeof view==='function')view('mine');scrollTo(0,0)});
 }
 </script>
 </body></html>
