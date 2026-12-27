@@ -238,7 +238,9 @@ const view=v=>{['mine','wall','admin'].forEach(k=>$('v_'+k).hidden=k!==v);$('tab
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)});
 if(window.firebase&&FB.apiKey.indexOf('__')<0){
   firebase.initializeApp(FB);const au=firebase.auth(),db=firebase.firestore();
-  const signIn=()=>au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(/popup/.test(e.code))au.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else $('msg').textContent='登入失敗：'+e.message});
+  let pend=false;
+  const signIn=()=>{pend=true;return au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>{pend=false;if(r&&r.user&&(!U||U.uid!==r.user.uid))show(r.user)}).catch(e=>{if(/popup/.test(e.code))au.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else $('msg').textContent='登入失敗：'+e.message})};
+  addEventListener('focus',()=>{if(!pend)return;pend=false;setTimeout(()=>{const u=au.currentUser;if(u&&(!U||U.uid!==u.uid))show(u)},1200)});
   $('login').addEventListener('click',signIn);
   let t=null,U=null;
   const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m})),at:firebase.firestore.FieldValue.serverTimestamp()});
@@ -252,7 +254,7 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
     if(ok)db.doc('requests/'+ok).get().then(d=>db.doc('members/'+ok).set({name:(d.data()||{}).name||'',at:firebase.firestore.FieldValue.serverTimestamp()})).then(()=>db.doc('requests/'+ok).delete()).then(()=>cloud.admin());
     if(no)db.doc('requests/'+no).delete().then(()=>cloud.admin());
     if(rm)db.doc('members/'+rm).delete().then(()=>cloud.admin())});
-  au.onAuthStateChanged(u=>{U=u;
+  const show=u=>{U=u;
     if(!u){$('auth').innerHTML='<button type="button" id="login2">用 Google 帳號登入</button><span class="tip" style="margin:0">登入後存雲端，換手機也看得到，也能和大家共享。</span>';$('login2').addEventListener('click',signIn);$('tabs').hidden=true;view('mine');return}
     $('auth').innerHTML=`${u.photoURL?`<img src="${esc(u.photoURL)}" alt="">`:''}<span>${esc(u.displayName||u.email)}</span><button type="button" class="g" id="logout">登出</button>`;
     $('logout').addEventListener('click',()=>au.signOut());$('tabs').hidden=false;
@@ -261,7 +263,8 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
       else{if(!S.name){S.name=u.displayName||'';$('name').value=S.name}push()}});
     db.doc('members/'+u.email).get().then(d=>{if(!d.exists)db.doc('requests/'+u.email).set({name:S.name||u.displayName||'',at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})}).catch(()=>{});
     db.collection('requests').limit(1).get().then(()=>{$('tadmin').hidden=false}).catch(()=>{});
-  });
+  };
+  au.onAuthStateChanged(u=>{if(!u||!U||U.uid!==u.uid)show(u)});
 }else{$('login').addEventListener('click',()=>{$('msg').textContent='這個版本暫時無法登入，內容先存在這台裝置。'})}
 $('clear').addEventListener('click',()=>{$('cfm').hidden=false;$('cfm').scrollIntoView({block:'center'})});
 $('cn').addEventListener('click',()=>{$('cfm').hidden=true});
