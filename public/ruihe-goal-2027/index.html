@@ -116,6 +116,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 .cell .q.ok,.pc .pq.ok{color:#2e7d4f}.cell .q.ok b,.pc .pq.ok b{color:#2e7d4f}
 .cell .q small{font-size:10.5px}
 .pc .okb{color:#2e7d4f}
+.cell .lg{font-size:11.5px;color:#6b5a3a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#e_log{min-height:90px}
 .cell .ln{display:flex;gap:4px;align-items:flex-start}
 .cell .ln.ok{color:#2e7d4f}
 .cell .ck{flex:none;display:inline-grid;place-items:center;width:17px;height:17px;margin-top:1px;border:1.5px solid rgba(0,0,0,.35);border-radius:4px;background:#fff;font-style:normal;font-size:12px;font-weight:700;color:#fff;cursor:pointer}
@@ -222,7 +224,7 @@ const SUG=[
  [['年收入 150 萬、業績 300 萬','業績累計 225 萬','業績累計 150 萬','業績累計 75 萬','列出 50 家要拜訪的客戶'],['固定經營 100 組客戶名單','名單 80 組','名單 60 組','名單 40 組','把手機聯絡人整理成名單表'],['簽下 2 件億元以上委託','第 2 件委託','第 1 件委託','鎖定 10 家潛在客戶','挑出 10 家大面積廠房業主']],
  [['考取不動產經紀人證照','考試','做完三年考古題','報名課程，每週讀 5 小時','查報名日期'],['讀完 8 本書，每本寫一頁筆記','讀完 6 本','讀完 4 本','讀完 2 本','選好第一本書'],['上 3 堂外訓課（稅務、法規、簡報）','第 3 堂','第 2 堂','第 1 堂','找好課程清單']],
  [['減重 6 公斤','維持','減 6 公斤','減 3 公斤','買體重計，每天早上量'],['每週運動 3 次、每次 40 分鐘','參加一場路跑','固定每週 3 次','每週 2 次','排定固定運動時段'],['完成一次健康檢查','依建議追蹤','安排複檢','完成健檢','預約健檢']],
- [['每月一天自己的休息日','維持每月一天','維持每月一天','排好前三個月日期','在行事曆畫下 1 月那天'],['完成一趟想去很久的旅行','出發','訂好行程','決定目的地與預算','列出想去的三個地方'],['每天晚上 11 點前睡','維持','維持','一週 5 天做到','手機 10:30 後不滑']],
+ [['每月一天自己的休息日（2 小時車程外）','維持每月一天','維持每月一天','排好前三個月日期','在行事曆畫下 1 月那天'],['完成一趟想去很久的旅行','出發','訂好行程','決定目的地與預算','列出想去的三個地方'],['每天晚上 11 點前睡','維持','維持','一週 5 天做到','手機 10:30 後不滑']],
  [['存下 6 個月生活預備金','存到 4.5 個月','存到 3 個月','每月固定轉存','開一個專用帳戶'],['還清一筆貸款','剩最後幾期','還掉一半','訂好每月還款額','列出所有貸款與利率'],['每月記帳，掌握支出','維持','維持','連續記帳 3 個月','下載記帳 App']],
  [['全家出遊 2 次','第二次出遊','第一次出遊','和家人排好日期','問家人想去哪裡'],['每週一次家庭晚餐','維持','維持','連續 12 週','和家人約好固定星期幾'],['陪孩子完成一件他想做的事','完成','進行中','和孩子一起訂好計畫','問孩子今年想做什麼']],
  [['加入一個商務社團，認識 20 位新朋友','累計 15 位','累計 10 位','參加 3 次聚會、選定社團','問朋友推薦的社團'],['每月和 2 位老客戶吃飯或喝咖啡','累計 18 位','累計 12 位','累計 6 位','列出最想見的 10 位老客戶'],['認識 5 位能互相轉介的同業或專業人士（代書、會計師）','累計 4 位','累計 3 位','累計 1 位','列出想認識的人']],
@@ -267,7 +269,7 @@ function grid(){
   $('grid').innerHTML=h;
 }
 function cellH(i){const x=S.cells[i],has=!!x.g;const bg=x.c!==''?`background:var(--c${x.c})`:'';
-    return `<div role="button" tabindex="0" class="cell${has?'':' empty'}${cur===i?' on':''}${has&&DN(x,'g')?' fin':''}" data-i="${i}" style="${bg}">${x.sh&&has?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">${x.c!==''?esc(CL(x)):'目標 '+(i+1)}</span><span class="g">${has?GL(x):(x.c!==''?'點我，選一個建議':'點這裡填寫')}</span>${has?`<span class="m${DN(x,'g')?' fin':''}"><i class="ck" data-ck="g" role="checkbox" aria-checked="${!!DN(x,'g')}" title="打勾表示達成">${DN(x,'g')?'✓':''}</i>${DN(x,'g')?`${DT(DN(x,'g'))} 達成`:x.m?`${x.m} 月完成`:'達成打勾'}</span>`:''}${QS(x)}</div>`}
+    return `<div role="button" tabindex="0" class="cell${has?'':' empty'}${cur===i?' on':''}${has&&DN(x,'g')?' fin':''}" data-i="${i}" style="${bg}">${x.sh&&has?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">${x.c!==''?esc(CL(x)):'目標 '+(i+1)}</span><span class="g">${has?GL(x):(x.c!==''?'點我，選一個建議':'點這裡填寫')}</span>${has?`<span class="m${DN(x,'g')?' fin':''}"><i class="ck" data-ck="g" role="checkbox" aria-checked="${!!DN(x,'g')}" title="打勾表示達成">${DN(x,'g')?'✓':''}</i>${DN(x,'g')?`${DT(DN(x,'g'))} 達成`:x.m?`${x.m} 月完成`:'達成打勾'}</span>`:''}${QS(x)}${x.log&&x.log.trim()?`<span class="lg">📝 ${esc(x.log.trim().split('\n').pop())}</span>`:''}</div>`}
 function editor(){
   if(cur===99){
     $('ed').innerHTML=`<h2>2027 年底的我</h2><p class="tip">想像 12 月 31 日回頭看這一年，你希望自己是什麼樣子？一句話也可以，寫得越具體越有畫面。</p><div class="chips">${MIDS.map((t,j)=>`<button type="button" class="chip" data-m="${j}">${esc(t)}</button>`).join('')}</div><textarea id="e_mid" placeholder="例：在台中工業區被客戶記得的廠房顧問，身體更好，家人也更常見到我">${esc(S.mid)}</textarea><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回九宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
@@ -285,12 +287,15 @@ ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_
 <textarea id="e_g" rows="2" placeholder="${esc(ex.g)}">${esc(x.g)}</textarea><div class="gdk">${DK(x,'g')}<span class="tip">達成就打勾，日期可改。目標分幾行寫，每行都能各自打勾。</span></div><div class="lnk" id="lnk">${LK(x)}</div>
 <details class="more"${x.q1||x.q2||x.q3||x.s?' open':''}><summary>從年底往回推每一季（選填，點開）</summary>
 <div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div><button type="button" class="g" id="qclr"${x.q1||x.q2||x.q3||x.s?'':' hidden'} style="min-height:36px;padding:4px 12px;font-size:13px;margin-top:8px">清除這區</button><p class="tip" style="margin:6px 0 0">淡色字是範例，有填的才會顯示在九宮格上。</p></details>
+<details class="more"${x.log?' open':''}><summary>過程紀錄（選填，點開）</summary><p class="tip" style="margin:4px 0 6px">隨手記下做了什麼、感覺如何，不用數字。只有你自己看得到。</p><textarea id="e_log" rows="4" placeholder="例：1/18 去花蓮兩天，手機只回急事&#10;2/22 臨時有案子，改到 3/1 去日月潭">${esc(x.log||'')}</textarea><button type="button" class="g" id="logd" style="min-height:36px;padding:4px 12px;font-size:13px;margin-top:6px">＋ 加今天日期</button></details>
 <div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" class="g up" id="upg">↑ 回九宮格</button><button type="button" id="nx">下一格</button></div>`;
     $('qclr')&&$('qclr').addEventListener('click',()=>{x.q1=x.q2=x.q3=x.s='';if(x.d){x.d.q1=x.d.q2=x.d.q3=x.d.s=''}grid();save();editor();const d=$('ed').querySelector('details.more');if(d)d.open=true});
     ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor();if(k==='g'){const n=LNS(x).length;if(n!==+($('lnk').dataset.n||-1)){$('lnk').dataset.n=n;$('lnk').innerHTML=LK(x)}}$('qclr').hidden=!(x.q1||x.q2||x.q3||x.s)}));
     if(x.c==='0'||x.c==='4')$('ed').appendChild(CB);
     $('ed').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const t=sg[+b.dataset.j];x.g=t[0];x.src=b.dataset.j;grid();save();editor()}));
     $('e_cn')&&$('e_cn').addEventListener('input',e=>{x.cn=e.target.value;grid();save()});
+    $('e_log').addEventListener('input',e=>{x.log=e.target.value;grid();save()});
+    $('logd').addEventListener('click',()=>{const t=$('e_log'),d=new Date(),p=(d.getMonth()+1)+'/'+d.getDate()+' ';t.value=(t.value&&!t.value.endsWith('\n')?t.value+'\n':t.value)+p;x.log=t.value;t.focus();t.setSelectionRange(t.value.length,t.value.length);grid();save()});
     $('e_sh').addEventListener('change',e=>{x.sh=e.target.checked;grid();save()});
     $('pv').addEventListener('click',()=>go(cur===0?99:cur-1));
   }else{$('ed').innerHTML='<p class="tip" style="margin:0">點上面任一格開始，灰字都是參考範例。建議從中間黃格開始。</p>';return}
