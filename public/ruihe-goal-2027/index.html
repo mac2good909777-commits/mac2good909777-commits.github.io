@@ -238,7 +238,8 @@ const view=v=>{['mine','wall','admin'].forEach(k=>$('v_'+k).hidden=k!==v);$('tab
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)});
 if(window.firebase&&FB.apiKey.indexOf('__')<0){
   firebase.initializeApp(FB);const au=firebase.auth(),db=firebase.firestore();
-  $('login').addEventListener('click',()=>au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(/popup/.test(e.code))au.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else $('msg').textContent='登入失敗：'+e.message}));
+  const signIn=()=>au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{if(/popup/.test(e.code))au.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else $('msg').textContent='登入失敗：'+e.message});
+  $('login').addEventListener('click',signIn);
   let t=null,U=null;
   const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m})),at:firebase.firestore.FieldValue.serverTimestamp()});
   const push=()=>Promise.all([db.doc('users/'+U.uid).set({S,at:firebase.firestore.FieldValue.serverTimestamp()}),db.doc('shared/'+U.uid).set(pub())]).then(()=>$('msg').textContent='已同步到雲端。').catch(e=>$('msg').textContent='同步失敗，已先存在這台裝置：'+e.code);
@@ -252,7 +253,7 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
     if(no)db.doc('requests/'+no).delete().then(()=>cloud.admin());
     if(rm)db.doc('members/'+rm).delete().then(()=>cloud.admin())});
   au.onAuthStateChanged(u=>{U=u;
-    if(!u){$('auth').innerHTML='<button type="button" id="login2">用 Google 帳號登入</button><span class="tip" style="margin:0">登入後存雲端，換手機也看得到，也能和大家共享。</span>';$('login2').addEventListener('click',()=>$('login').click());$('tabs').hidden=true;view('mine');return}
+    if(!u){$('auth').innerHTML='<button type="button" id="login2">用 Google 帳號登入</button><span class="tip" style="margin:0">登入後存雲端，換手機也看得到，也能和大家共享。</span>';$('login2').addEventListener('click',signIn);$('tabs').hidden=true;view('mine');return}
     $('auth').innerHTML=`${u.photoURL?`<img src="${esc(u.photoURL)}" alt="">`:''}<span>${esc(u.displayName||u.email)}</span><button type="button" class="g" id="logout">登出</button>`;
     $('logout').addEventListener('click',()=>au.signOut());$('tabs').hidden=false;
     db.doc('users/'+u.uid).get().then(d=>{const c=d.exists&&d.data().S;
