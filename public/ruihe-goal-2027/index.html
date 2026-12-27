@@ -76,7 +76,7 @@ button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 <li>中間黃格：寫 2027 年底，你想成為什麼樣子。</li>
 <li>周圍格子：點一格寫一個目標並選分類。<b>工作、生活、健康至少各一個</b>，其他分類（學習成長、財務、家庭、人脈、興趣挑戰）自由選，數量不限，格子不夠可以加。能寫數字和月份更好，寫不出來也沒關係。</li>
 <li>每個目標可以勾「與大家共享」，沒勾的只有自己看得到。</li>
-<li>想填仔細的人：每格可以展開「從年底往回推」，下面也有業績計算。不填也沒關係。</li>
+<li>想填仔細的人：每格可以展開「從年底往回推」，下面也有收入與業績計算。不填也沒關係。</li>
 </ol>
 </div></header>
 
@@ -85,13 +85,12 @@ button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 <div class="grid" id="grid"></div>
 <button type="button" class="g add" id="addc">＋ 再加一格目標</button>
 <div class="ed" id="ed"></div>
-<details class="calc more"><summary style="color:var(--ink)"><h2 style="margin:0">業績計算（選用）</h2></summary>
-<p class="tip" style="margin:0">從年度服務費往回推，算出每週大概要拜訪幾組。灰字是示範數字，換成自己的就好。</p>
+<details class="calc more"><summary style="color:var(--ink)"><h2 style="margin:0">收入與業績計算（選用）</h2></summary>
+<p class="tip" style="margin:0">從想要的年收入往回推，需要做多少業績。獎金以業績的 50% 計算。</p>
 <div class="c4">
-<div><label class="f" for="k_fee">年度服務費（萬）</label><input id="k_fee" type="number" inputmode="decimal" min="0" placeholder="600"></div>
-<div><label class="f" for="k_avg">平均每件服務費（萬）</label><input id="k_avg" type="number" inputmode="decimal" min="0" placeholder="60"></div>
-<div><label class="f" for="k_l2d">委託→成交（%）</label><input id="k_l2d" type="number" inputmode="decimal" min="1" max="100" placeholder="30"></div>
-<div><label class="f" for="k_v2l">拜訪→委託（%）</label><input id="k_v2l" type="number" inputmode="decimal" min="1" max="100" placeholder="10"></div>
+<div><label class="f" for="k_inc">想要的年收入（萬）</label><input id="k_inc" type="number" inputmode="decimal" min="0" placeholder="150"></div>
+<div><label class="f" for="k_pct">獎金比例（%）</label><input id="k_pct" type="number" inputmode="decimal" min="1" max="100" value="50"></div>
+<div><label class="f" for="k_avg">平均每件業績（萬，選填）</label><input id="k_avg" type="number" inputmode="decimal" min="0" placeholder="60"></div>
 </div>
 <div class="out" id="kout"></div>
 <button type="button" id="kput">放進九宮格當工作目標</button>
@@ -110,7 +109,7 @@ const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT=['工作','學習成長','健康','生活','財務','家庭','人脈','興趣挑戰'];
 const EX=[
- {c:0,g:'服務費 600 萬、成交 10 件',m:'12',q3:'累計 450 萬、7 件',q2:'累計 250 萬、4 件',q1:'簽 3 件委託、成交 1 件',s:'列出 50 家要拜訪的傳產法人'},
+ {c:0,g:'年收入 150 萬、業績 300 萬',m:'12',q3:'業績累計 225 萬',q2:'業績累計 150 萬',q1:'業績累計 75 萬',s:'列出 50 家要拜訪的傳產法人'},
  {c:0,g:'固定經營 100 組客戶名單',m:'12',q3:'名單 80 組',q2:'名單 60 組',q1:'名單 40 組，每週新增 3 組',s:'把手機聯絡人整理成名單表'},
  {c:1,g:'考取不動產經紀人證照',m:'10',q3:'考試',q2:'做完三年考古題',q1:'報名補習班，每週讀 5 小時',s:'查報名日期與課程'},
  {c:6,g:'加入一個商務社團，認識 20 位新朋友',m:'12',q3:'累計 15 位',q2:'累計 10 位',q1:'參加 3 次聚會、選定社團',s:'問朋友推薦的社團'},
@@ -168,22 +167,23 @@ function go(i){cur=i;grid();editor();$('ed').scrollIntoView({block:'nearest'})}
 $('addc').addEventListener('click',()=>{for(let k=0;k<3;k++)S.cells.push(blank());save();go(S.cells.length-3)});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)go(+b.dataset.i)});
 $('name').addEventListener('input',e=>{S.name=e.target.value;save()});
-const KK=KEY+'-calc';
-try{const o=JSON.parse(localStorage.getItem(KK)||'{}');['k_fee','k_avg','k_l2d','k_v2l'].forEach(i=>{if(o[i])$(i).value=o[i]})}catch(e){}
+const KK=KEY+'-calc2',KI=['k_inc','k_pct','k_avg'];
+try{const o=JSON.parse(localStorage.getItem(KK)||'{}');KI.forEach(i=>{if(o[i])$(i).value=o[i]})}catch(e){}
 const f1=x=>Number.isFinite(x)?(Math.round(x*10)/10).toLocaleString('zh-TW'):'—';
 const kn=i=>{const e=$(i);return parseFloat(e.value||e.placeholder)};
 let C={};
-function calc(){const fee=kn('k_fee'),deal=Math.ceil(fee/kn('k_avg')),list=Math.ceil(deal/(kn('k_l2d')/100)),visit=Math.ceil(list/(kn('k_v2l')/100));
-  const demo=['k_fee','k_avg','k_l2d','k_v2l'].some(i=>!$(i).value);C=demo?{}:{fee,deal,list,wk:visit/48};
-  $('kout').innerHTML=[['成交',deal,'件／年'],['委託',list,`件／年・每月約 ${f1(list/12)}`],['有效拜訪',Math.round(visit/48*10)/10,'組／每週']].map(r=>`<div><small>${r[0]}</small><b>${f1(r[1])}</b><small>${r[2]}</small></div>`).join('')+(demo?'<p class="tip" style="margin:0;align-self:center">目前用示範數字計算</p>':'');
-  return {fee,deal,list,visit}}
-['k_fee','k_avg','k_l2d','k_v2l'].forEach(i=>$(i).addEventListener('input',()=>{calc();try{const o={};['k_fee','k_avg','k_l2d','k_v2l'].forEach(k=>o[k]=$(k).value);localStorage.setItem(KK,JSON.stringify(o))}catch(e){}}));
+function calc(){const inc=kn('k_inc'),pct=(parseFloat($('k_pct').value)||50)/100,biz=inc/pct,avg=parseFloat($('k_avg').value),deal=avg>0?Math.ceil(biz/avg):NaN;
+  const demo=!$('k_inc').value;C=demo?{}:{inc,biz,deal};
+  const R=[['需要業績',biz,'萬／年'],['平均每月',biz/12,'萬'],['每月收入',inc/12,'萬']];if(Number.isFinite(deal))R.push(['成交件數',deal,'件／年']);
+  $('kout').innerHTML=R.map(r=>`<div><small>${r[0]}</small><b>${f1(r[1])}</b><small>${r[2]}</small></div>`).join('')+(demo?'<p class="tip" style="margin:0;align-self:center">目前用示範數字計算</p>':'');
+  return {inc,biz,deal}}
+KI.forEach(i=>$(i).addEventListener('input',()=>{calc();try{const o={};KI.forEach(k=>o[k]=$(k).value);localStorage.setItem(KK,JSON.stringify(o))}catch(e){}}));
 $('kput').addEventListener('click',()=>{const k=calc();let i=S.cells.findIndex(x=>x.src==='calc');if(i<0)i=S.cells.findIndex(x=>!x.g);if(i<0){S.cells.push(blank(),blank(),blank());i=S.cells.length-3}
-  const x=S.cells[i];Object.assign(x,{c:'0',g:`服務費 ${f1(k.fee)} 萬、成交 ${f1(k.deal)} 件`,m:'12',q3:`累計約 ${f1(k.fee*0.75)} 萬`,q2:`累計約 ${f1(k.fee*0.5)} 萬`,q1:`累計約 ${f1(k.fee*0.25)} 萬、新委託 ${f1(Math.ceil(k.list/4))} 件`,s:`每週有效拜訪 ${f1(Math.ceil(k.visit/48))} 組`,src:'calc'});save();go(i)});
+  const x=S.cells[i];Object.assign(x,{c:'0',g:`年收入 ${f1(k.inc)} 萬、業績 ${f1(k.biz)} 萬`+(Number.isFinite(k.deal)?`、成交 ${k.deal} 件`:''),m:'12',q3:`業績累計約 ${f1(k.biz*0.75)} 萬`,q2:`業績累計約 ${f1(k.biz*0.5)} 萬`,q1:`業績累計約 ${f1(k.biz*0.25)} 萬`,s:'',src:'calc'});save();go(i)});
 calc();grid();editor();
 
 const text=(only)=>{const L=[`【${S.name.trim()||'＿＿'}｜2027 目標九宮格${only?'（共享項目）':''}】`,`年底的我：${S.mid.trim()||'—'}`];
-  if(C.fee)L.push(`業績計算：服務費 ${f1(C.fee)} 萬 → 成交 ${f1(C.deal)} 件 → 委託 ${f1(C.list)} 件 → 每週拜訪 ${f1(C.wk)} 組`);
+  if(C.inc)L.push(`收入計算：年收入 ${f1(C.inc)} 萬 → 業績 ${f1(C.biz)} 萬（每月約 ${f1(C.biz/12)} 萬）`);
   CAT.forEach((c,ci)=>{const g=S.cells.filter(x=>x.g&&String(x.c)===String(ci)&&(!only||x.sh));if(!g.length)return;L.push('',`〔${c}〕`);g.forEach(x=>L.push(`・${x.g}（${x.m?x.m+' 月':'月份未定'}）`,`  Q1 ${x.q1||'—'}／Q2 ${x.q2||'—'}／Q3 ${x.q3||'—'}`,`  第一步：${x.s||'—'}`))});
   const u=S.cells.filter(x=>x.g&&x.c===''&&(!only||x.sh));if(u.length){L.push('','〔未分類〕');u.forEach(x=>L.push(`・${x.g}`))}
   return L.join('\n')};
@@ -191,7 +191,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 $('line').addEventListener('click',()=>{const m=miss(),n=S.cells.filter(x=>x.g&&x.sh).length;if(m.length){$('msg').textContent=`還缺：${m.join('、')}目標，各至少一個。`;return}if(!n){$('msg').textContent='還沒有勾選共享的目標，勾了才會傳出。';return}const a=document.createElement('a');a.href='https://line.me/R/share?text='+encodeURIComponent(text(true));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();$('msg').textContent=`已開啟 LINE，只會傳出勾選共享的 ${n} 個目標。`});
 $('clear').addEventListener('click',()=>{$('cfm').hidden=false;$('cfm').scrollIntoView({block:'center'})});
 $('cn').addEventListener('click',()=>{$('cfm').hidden=true});
-$('cy').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}['k_fee','k_avg','k_l2d','k_v2l'].forEach(i=>$(i).value='');S={name:'',mid:'',cells:Array.from({length:8},()=>({c:'',g:'',m:'',q3:'',q2:'',q1:'',s:'',sh:false}))};$('name').value='';cur=-1;$('cfm').hidden=true;grid();editor();scrollTo(0,0)});
+$('cy').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}['k_inc','k_avg'].forEach(i=>$(i).value='');$('k_pct').value=50;S={name:'',mid:'',cells:Array.from({length:8},()=>({c:'',g:'',m:'',q3:'',q2:'',q1:'',s:'',sh:false}))};$('name').value='';cur=-1;$('cfm').hidden=true;grid();editor();scrollTo(0,0)});
 }
 </script>
 </body></html>
