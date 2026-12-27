@@ -233,7 +233,7 @@ const text=(only)=>{const L=[`【${S.name.trim()||'＿＿'}｜2027 目標九宮�
   const u=S.cells.filter(x=>x.g&&x.c===''&&(!only||x.sh));if(u.length){L.push('','〔未分類〕');u.forEach(x=>L.push(`・${x.g}`))}
   return L.join('\n')};
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text(false));$('msg').textContent='已複製全部內容（含未共享）。'}catch(e){$('msg').textContent='無法自動複製，請改用 LINE 傳送。'}});
-const FB={apiKey:"__APIKEY__",authDomain:"ruihe-goal-2027.firebaseapp.com",projectId:"ruihe-goal-2027",storageBucket:"ruihe-goal-2027.firebasestorage.app",messagingSenderId:"593730225625",appId:"1:593730225625:web:5b331a99a1f37a2e5345c8"};
+const FB={apiKey:"AIzaSyDaszIav6yWxH0i0Wqk57JAucY9zgVm2RU",authDomain:"ruihe-goal-2027.firebaseapp.com",projectId:"ruihe-goal-2027",storageBucket:"ruihe-goal-2027.firebasestorage.app",messagingSenderId:"593730225625",appId:"1:593730225625:web:5b331a99a1f37a2e5345c8"};
 const view=v=>{['mine','wall','admin'].forEach(k=>$('v_'+k).hidden=k!==v);$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='wall')cloud&&cloud.wall();if(v==='admin')cloud&&cloud.admin()};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)});
 if(window.firebase&&FB.apiKey.indexOf('__')<0){
