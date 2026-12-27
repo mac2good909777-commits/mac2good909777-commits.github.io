@@ -138,6 +138,7 @@ ol.how{font-size:14px;padding-inline-start:1.1em;margin-top:10px}
 .bar button{min-height:40px;padding:6px 14px}
 .wall{grid-template-columns:minmax(0,1fr)}
 }
+[hidden]{display:none!important}
 </style></head><body>
 
 <header><div class="wrap">
@@ -246,7 +247,7 @@ function editor(){
     $('ed').querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{S.mid=MIDS[+b.dataset.m];grid();save();editor()}));
     $('e_msh').addEventListener('change',e=>{S.midSh=e.target.checked;grid();save()});
   }else if(cur>=0){
-    const x=S.cells[cur],sg=x.c!==''&&SUG[x.c]?SUG[x.c]:null,ex=sg?{g:sg[0][0],q3:sg[0][1],q2:sg[0][2],q1:sg[0][3],s:sg[0][4]}:(x.c==='8'?{g:'寫下你的目標',q3:'',q2:'',q1:'',s:''}:{g:'先選分類，下面會出現建議',q3:'',q2:'',q1:'',s:''});
+    const x=S.cells[cur],sg=x.c!==''&&SUG[x.c]?SUG[x.c]:null,k0=sg&&sg[x.src]?+x.src:0,ex=sg?{g:sg[k0][0],q3:sg[k0][1],q2:sg[k0][2],q1:sg[k0][3],s:sg[k0][4]}:(x.c==='8'?{g:'寫下你的目標',q3:'',q2:'',q1:'',s:''}:{g:'先選分類，下面會出現建議',q3:'',q2:'',q1:'',s:''});
     const f=(k,l,ph)=>`<div><b>${l}</b><input id="e_${k}" value="${esc(x[k])}" placeholder="${esc(ph)}"></div>`;
     $('ed').innerHTML=`<h2>目標 ${cur+1}</h2>
 <div class="row"><div><label class="f" for="e_c">分類</label><select id="e_c"><option value="">選分類</option>${CAT.map((c,i)=>`<option value="${i}"${String(x.c)===String(i)?' selected':''}>${c}</option>`).join('')}</select></div>
@@ -255,11 +256,12 @@ ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_
 <label class="f" for="e_g">我的目標</label>${sg?`<div class="chips">${sg.map((t,j)=>`<button type="button" class="chip" data-j="${j}">${esc(t[0])}</button>`).join('')}</div><p class="tip">點建議直接帶入，再改成自己的。</p>`:''}<p class="tip">一句話也可以。加上數字和完成時間會更棒，例如「6 月前減重 5 公斤」。</p>
 <textarea id="e_g" rows="2" placeholder="${esc(ex.g)}">${esc(x.g)}</textarea>
 <details class="more"${x.q1||x.q2||x.q3||x.s?' open':''}><summary>從年底往回推每一季（選填，點開）</summary>
-<div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div></details>
+<div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div><button type="button" class="g" id="qclr"${x.q1||x.q2||x.q3||x.s?'':' hidden'} style="min-height:36px;padding:4px 12px;font-size:13px;margin-top:8px">清除這區</button><p class="tip" style="margin:6px 0 0">淡色字是範例，有填的才會顯示在九宮格上。</p></details>
 <div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" class="g up" id="upg">↑ 回九宮格</button><button type="button" id="nx">下一格</button></div>`;
-    ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor()}));
+    $('qclr')&&$('qclr').addEventListener('click',()=>{x.q1=x.q2=x.q3=x.s='';grid();save();editor();const d=$('ed').querySelector('details.more');if(d)d.open=true});
+    ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor();$('qclr').hidden=!(x.q1||x.q2||x.q3||x.s)}));
     if(x.c==='0'||x.c==='4')$('ed').appendChild(CB);
-    $('ed').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const t=sg[+b.dataset.j];x.g=t[0];x.q3=t[1];x.q2=t[2];x.q1=t[3];x.s=t[4];grid();save();editor()}));
+    $('ed').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const t=sg[+b.dataset.j];x.g=t[0];x.src=b.dataset.j;grid();save();editor()}));
     $('e_cn')&&$('e_cn').addEventListener('input',e=>{x.cn=e.target.value;grid();save()});
     $('e_sh').addEventListener('change',e=>{x.sh=e.target.checked;grid();save()});
     $('pv').addEventListener('click',()=>go(cur===0?99:cur-1));
