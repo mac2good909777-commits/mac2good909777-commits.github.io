@@ -273,14 +273,15 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   const signIn=()=>{if(INAPP){$('inapp').hidden=false;$('inapp').scrollIntoView({block:'center'});return}pend=true;return au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>{pend=false;if(r&&r.user&&(!U||U.uid!==r.user.uid))show(r.user)}).catch(e=>{if(/popup/.test(e.code))au.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else $('msg').textContent='登入失敗：'+e.message})};
   addEventListener('focus',()=>{if(!pend)return;pend=false;setTimeout(()=>{const u=au.currentUser;if(u&&(!U||U.uid!==u.uid))show(u)},1200)});
   $('login').addEventListener('click',signIn);
-  let t=null,U=null;
+  let t=null,U=null,ADMIN=false;
   const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m})),at:firebase.firestore.FieldValue.serverTimestamp()});
   const push=()=>Promise.all([db.doc('users/'+U.uid).set({S,at:firebase.firestore.FieldValue.serverTimestamp()}),db.doc('shared/'+U.uid).set(pub())]).then(()=>$('msg').textContent='已同步到雲端。').catch(e=>$('msg').textContent='同步失敗，已先存在這台裝置：'+e.code);
-  const card=p=>`<div class="pc"><h3>${esc(p.name||p.email||'')}</h3>${p.mid?`<div class="mid">${esc(p.mid)}</div>`:''}<ul>${(p.items||[]).map(x=>`<li style="background:var(--c${/^\d$/.test(x.c)?x.c:0})"><small>${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}${x.m?'・'+esc(x.m)+' 月':''}</small>${esc(x.g)}</li>`).join('')||'<li>還沒有共享的目標</li>'}</ul></div>`;
+  const card=p=>`<div class="pc"><h3>${esc(p.name||p.email||'')}</h3>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:36px;padding:4px 12px;font-size:13px;margin-bottom:6px">刪除這張（管理者）</button>`:''}${p.mid?`<div class="mid">${esc(p.mid)}</div>`:''}<ul>${(p.items||[]).map(x=>`<li style="background:var(--c${/^\d$/.test(x.c)?x.c:0})"><small>${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}${x.m?'・'+esc(x.m)+' 月':''}</small>${esc(x.g)}</li>`).join('')||'<li>還沒有共享的目標</li>'}</ul></div>`;
   cloud={save(){clearTimeout(t);t=setTimeout(push,800)},
-    wall(){$('wall').innerHTML='<p class="tip">讀取中…</p>';db.collection('shared').get().then(q=>{const a=q.docs.map(d=>d.data()).filter(p=>(p.items&&p.items.length)||p.mid);$('wall').innerHTML=a.length?a.map(card).join(''):'<p class="note">還沒有人共享目標。</p>'}).catch(()=>{$('wall').innerHTML='<p class="note">Mac 核准你之後，這裡就會出現大家共享的目標。</p>'})},
+    wall(){$('wall').innerHTML='<p class="tip">讀取中…</p>';db.collection('shared').get().then(q=>{const a=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>(p.items&&p.items.length)||p.mid);$('wall').innerHTML=a.length?a.map(card).join(''):'<p class="note">還沒有人共享目標。</p>'}).catch(()=>{$('wall').innerHTML='<p class="note">Mac 核准你之後，這裡就會出現大家共享的目標。</p>'})},
     admin(){db.collection('requests').get().then(q=>{$('reqs').innerHTML=q.docs.map(d=>{const r=d.data();return `<div><span>${esc(r.name||'')}　${esc(d.id)}</span><span><button type="button" data-ok="${esc(d.id)}">核准</button> <button type="button" class="g" data-no="${esc(d.id)}">略過</button></span></div>`}).join('')||'<p class="tip">沒有待核准的人。</p>'});
       db.collection('members').get().then(q=>{$('mems').innerHTML=q.docs.map(d=>`<div><span>${esc(d.data().name||'')}　${esc(d.id)}</span><button type="button" class="g" data-rm="${esc(d.id)}">移除</button></div>`).join('')||'<p class="tip">還沒有核准任何人。</p>'})}};
+  $('wall').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;if(b.dataset.confirm){db.doc('shared/'+b.dataset.del).delete().then(()=>cloud.wall()).catch(err=>{$('msg').textContent='刪除失敗：'+err.code})}else{b.dataset.confirm=1;b.textContent='再按一次確認刪除'}});
   $('v_admin').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const ok=b.dataset.ok,no=b.dataset.no,rm=b.dataset.rm;
     if(ok)db.doc('requests/'+ok).get().then(d=>db.doc('members/'+ok).set({name:(d.data()||{}).name||'',at:firebase.firestore.FieldValue.serverTimestamp()})).then(()=>db.doc('requests/'+ok).delete()).then(()=>cloud.admin());
     if(no)db.doc('requests/'+no).delete().then(()=>cloud.admin());
@@ -293,7 +294,7 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
       if(c&&c.cells){S=c;$('name').value=S.name||'';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cur=-1;grid();editor();$('msg').textContent='已載入雲端資料。'}
       else{if(!S.name){S.name=u.displayName||'';$('name').value=S.name}push()}});
     db.doc('members/'+u.email).get().then(d=>{if(!d.exists)db.doc('requests/'+u.email).set({name:S.name||u.displayName||'',at:firebase.firestore.FieldValue.serverTimestamp()}).catch(()=>{})}).catch(()=>{});
-    db.collection('requests').limit(1).get().then(()=>{$('tadmin').hidden=false}).catch(()=>{});
+    db.collection('requests').limit(1).get().then(()=>{$('tadmin').hidden=false;ADMIN=true}).catch(()=>{});
   };
   au.onAuthStateChanged(u=>{if(!u||!U||U.uid!==u.uid)show(u)});
 }else{$('login').addEventListener('click',()=>{$('msg').textContent='這個版本暫時無法登入，內容先存在這台裝置。'})}
