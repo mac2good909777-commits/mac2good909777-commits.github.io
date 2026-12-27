@@ -45,7 +45,8 @@ ol.how li{margin:2px 0}
 .out small{font-size:13px;color:var(--mute)}
 .share{display:flex;gap:8px;align-items:center;margin:4px 0 12px;font-size:15px}
 .share input{width:22px;height:22px;min-height:0}
-.cell .sh{position:absolute;top:8px;right:10px;font-size:11px;background:var(--card);border-radius:999px;padding:0 6px}
+.cell .sh{position:absolute;top:6px;right:6px;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#2f6f9f;background:var(--card);border-radius:999px;padding:2px 7px}
+.cell .sh i{font-style:normal}
 .add{margin-top:10px}
 .ok{color:#2f7a4f}.no{color:#b4442f}
 details.more{margin-top:10px}
@@ -112,7 +113,8 @@ ol.how{font-size:14px;padding-inline-start:1.1em;margin-top:10px}
 .cell .g{font-size:13.5px;-webkit-line-clamp:4}
 .cell.mid .g{-webkit-line-clamp:6}
 .cell .m{font-size:11px}
-.cell .q,.cell .sh{display:none}
+.cell .q{display:none}
+.cell .sh{padding:3px;top:4px;right:4px}.cell .sh i{display:none}
 .ed{padding:12px;border-radius:12px;scroll-margin-top:8px}
 .ed h2{font-size:18px}
 .back div{grid-template-columns:4.8em minmax(0,1fr)}
@@ -210,19 +212,19 @@ function grid(){
   legend();{const n=S.cells.length+1,Z='零一二三四五六七八九十';$('nX').textContent=n<=10?Z[n]:n<20?'十'+Z[n-10]:String(n)}
   let h='';
   for(let p=0;p<9;p++){
-    if(p===4){h+=`<button type="button" class="cell mid${cur===99?' on':''}" data-i="99"><span class="cat">2027 年底的我</span><span class="g">${S.mid?esc(S.mid):'點這裡寫一句話'}</span></button>`;continue}
+    if(p===4){h+=`<button type="button" class="cell mid${cur===99?' on':''}" data-i="99">${S.midSh&&S.mid?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">2027 年底的我</span><span class="g">${S.mid?esc(S.mid):'點這裡寫一句話'}</span></button>`;continue}
     h+=cellH(POS.indexOf(p));
   }
   for(let i=8;i<S.cells.length;i++)h+=cellH(i);
   $('grid').innerHTML=h;
 }
 function cellH(i){const x=S.cells[i],has=!!x.g;const bg=x.c!==''?`background:var(--c${x.c})`:'';
-    return `<button type="button" class="cell${has?'':' empty'}${cur===i?' on':''}" data-i="${i}" style="${bg}">${x.sh&&has?'<span class="sh">共享</span>':''}<span class="cat">${x.c!==''?esc(CL(x)):'目標 '+(i+1)}</span><span class="g">${has?esc(x.g):'點這裡填寫'}</span>${x.m?`<span class="m">${x.m} 月完成</span>`:''}${x.s?`<span class="q">第一步：${esc(x.s)}</span>`:''}</button>`}
+    return `<button type="button" class="cell${has?'':' empty'}${cur===i?' on':''}" data-i="${i}" style="${bg}">${x.sh&&has?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">${x.c!==''?esc(CL(x)):'目標 '+(i+1)}</span><span class="g">${has?esc(x.g):'點這裡填寫'}</span>${x.m?`<span class="m">${x.m} 月完成</span>`:''}${x.s?`<span class="q">第一步：${esc(x.s)}</span>`:''}</button>`}
 function editor(){
   if(cur===99){
     $('ed').innerHTML=`<h2>2027 年底的我</h2><p class="tip">想像 12 月 31 日回頭看這一年，你希望自己是什麼樣子？一句話也可以，寫得越具體越有畫面。</p><textarea id="e_mid" placeholder="例：在台中工業區被客戶記得的廠房顧問，身體更好，家人也更常見到我">${esc(S.mid)}</textarea><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回九宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
     $('e_mid').addEventListener('input',e=>{S.mid=e.target.value;grid();save()});
-    $('e_msh').addEventListener('change',e=>{S.midSh=e.target.checked;save()});
+    $('e_msh').addEventListener('change',e=>{S.midSh=e.target.checked;grid();save()});
   }else if(cur>=0){
     const x=S.cells[cur],sg=x.c!==''&&SUG[x.c]?SUG[x.c]:null,ex=sg?{g:sg[0][0],q3:sg[0][1],q2:sg[0][2],q1:sg[0][3],s:sg[0][4]}:(x.c==='8'?{g:'寫下你的目標',q3:'',q2:'',q1:'',s:''}:{g:'先選分類，下面會出現建議',q3:'',q2:'',q1:'',s:''});
     const f=(k,l,ph)=>`<div><b>${l}</b><input id="e_${k}" value="${esc(x[k])}" placeholder="${esc(ph)}"></div>`;
