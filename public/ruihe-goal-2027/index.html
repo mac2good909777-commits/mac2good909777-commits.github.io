@@ -30,7 +30,7 @@ ol.how li{margin:2px 0}
 .cell.on{box-shadow:0 0 0 3px var(--yd)}
 .cell:not(.empty){border-style:solid;border-color:transparent}
 .cell .cat{font-size:12px;font-weight:700}
-.cell .g{font-weight:700;font-size:clamp(14px,2.2vw,17px);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.cell .g{white-space:pre-line;font-weight:700;font-size:clamp(14px,2.2vw,17px);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
 .cell .m{font-size:13px;margin-top:auto}
 .cell .q{font-size:12px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .cell.empty .g{color:var(--mute);font-weight:400}
@@ -66,9 +66,9 @@ details.calc.more summary{background:none;padding:0}
 .wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
 .pc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
 .pc h3{margin:0 0 4px;font-size:18px}
-.pc .mid{background:var(--y);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:15px}
+.pc .mid{white-space:pre-line;background:var(--y);border-radius:10px;padding:6px 10px;margin:6px 0;font-size:15px}
 .pc ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
-.pc li{border-radius:10px;padding:6px 10px;font-size:15px}
+.pc li{white-space:pre-line;border-radius:10px;padding:6px 10px;font-size:15px}
 .pc li small{display:block;font-size:12px;color:var(--mute)}
 .adm{display:grid;gap:8px;margin-top:10px}
 .adm div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
@@ -236,7 +236,7 @@ function editor(){
 <div><label class="f" for="e_m">完成月份（選填）</label><select id="e_m"><option value="">選月份</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${String(x.m)===String(i+1)?' selected':''}>${i+1} 月</option>`).join('')}</select></div></div>
 ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_cn" value="${esc(x.cn||'')}" placeholder="例：信仰、志工、寵物" style="margin-bottom:10px">`:''}<label class="share"><input type="checkbox" id="e_sh"${x.sh?' checked':''}> 與大家共享這個目標</label>
 <label class="f" for="e_g">我的目標</label>${sg?`<div class="chips">${sg.map((t,j)=>`<button type="button" class="chip" data-j="${j}">${esc(t[0])}</button>`).join('')}</div><p class="tip">點建議直接帶入，再改成自己的。</p>`:''}<p class="tip">一句話也可以。加上數字和完成時間會更棒，例如「6 月前減重 5 公斤」。</p>
-<input id="e_g" value="${esc(x.g)}" placeholder="${esc(ex.g)}">
+<textarea id="e_g" rows="2" placeholder="${esc(ex.g)}">${esc(x.g)}</textarea>
 <details class="more"${x.q1||x.q2||x.q3||x.s?' open':''}><summary>從年底往回推每一季（選填，點開）</summary>
 <div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div></details>
 <div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" class="g up" id="upg">↑ 回九宮格</button><button type="button" id="nx">下一格</button></div>`;
