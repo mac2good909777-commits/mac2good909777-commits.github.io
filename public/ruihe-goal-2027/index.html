@@ -66,13 +66,25 @@ details.calc.more summary{background:none;padding:0}
 .tabs button[aria-selected=true]{background:var(--yd);border-color:var(--yd)}
 .note{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;font-size:15px}
 .wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:14px}
-.pc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
-.pc h3{margin:0 0 4px;font-size:18px}
-.pc .mid{white-space:pre-line;background:linear-gradient(135deg,#ffe1b8,#ffc4ae);border-left:4px solid #f08a5d;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:15px}
-.pc ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
-.pc .pq{display:block;font-size:12.5px;color:#5d6368;white-space:normal}.pc .pq b{color:var(--ink)}
-.pc li{white-space:pre-line;border-radius:10px;padding:6px 10px;font-size:15px}
-.pc li small{display:block;font-size:12px;color:var(--mute)}
+.pc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px;align-self:start}
+.pc>summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:40px}
+.pc>summary::-webkit-details-marker,.pc li summary::-webkit-details-marker{display:none}
+.pc>summary::after{content:'▾';margin-inline-start:auto;color:var(--mute)}.pc[open]>summary::after{content:'▴'}
+.pc h3{margin:0;font-size:16px}
+.pc .pn{font-size:12px;color:var(--mute)}
+.pc .mid{flex-basis:100%;background:linear-gradient(135deg,#ffe1b8,#ffc4ae);border-left:4px solid #f08a5d;border-radius:8px;padding:3px 8px;font-size:13.5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pc[open] .mid{white-space:pre-line}
+.pc ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:2px}
+.pc li{border-top:1px solid var(--line);font-size:14px}
+.pc .pr,.pc li summary{display:flex;align-items:baseline;gap:6px;padding:5px 0;list-style:none}
+.pc li summary{cursor:pointer}
+.pc li i{font-style:normal;font-size:11px;border-radius:6px;padding:1px 6px;white-space:nowrap;flex:none}
+.pc .pg{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.pc details[open] .pg{white-space:pre-line}
+.pc li small{font-size:11px;color:var(--mute);white-space:nowrap}
+.pc li em{font-style:normal;font-size:12px;color:var(--mute)}
+.pc .pqs{padding:0 0 6px 8px}
+.pc .pq{display:block;font-size:12.5px;color:#5d6368}.pc .pq b{color:var(--ink)}
 .adm{display:grid;gap:8px;margin-top:10px}
 .adm div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
 .hello{margin:12px 0 0;font-size:17px}
@@ -295,7 +307,9 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   let t=null,U=null,ADMIN=false;
   const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m,s:x.s||'',q1:x.q1||'',q2:x.q2||'',q3:x.q3||''})),at:firebase.firestore.FieldValue.serverTimestamp()});
   const push=()=>Promise.all([db.doc('users/'+U.uid).set({S,at:firebase.firestore.FieldValue.serverTimestamp()}),db.doc('shared/'+U.uid).set(pub())]).then(()=>$('msg').textContent='已同步到雲端。').catch(e=>$('msg').textContent='同步失敗，已先存在這台裝置：'+e.code);
-  const card=p=>`<div class="pc"><h3>${esc(p.name||p.email||'')}</h3>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:36px;padding:4px 12px;font-size:13px;margin-bottom:6px">刪除這張（管理者）</button>`:''}${p.mid?`<div class="mid">${esc(p.mid)}</div>`:''}<ul>${(p.items||[]).map(x=>`<li style="background:var(--c${/^\d$/.test(x.c)?x.c:0})"><small>${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}${x.m?'・'+esc(x.m)+' 月':''}</small>${esc(x.g)}${[['1月','s'],['3月','q1'],['6月','q2'],['9月','q3']].filter(([,k])=>x[k]).map(([t,k])=>`<span class="pq"><b>${t}</b> ${esc(x[k])}</span>`).join('')}</li>`).join('')||'<li>還沒有共享的目標</li>'}</ul></div>`;
+  const QL=x=>[['1月','s'],['3月','q1'],['6月','q2'],['9月','q3']].filter(([,k])=>x[k]).map(([t,k])=>`<span class="pq"><b>${t}</b> ${esc(x[k])}</span>`).join('');
+  const IT=x=>{const tag=`<i style="background:var(--c${/^\d$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,row=`${tag}<span class="pg">${esc(x.g)}</span>${x.m?`<small>${esc(x.m)}月</small>`:''}`,q=QL(x);return q?`<li><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li><div class="pr">${row}</div></li>`};
+  const card=p=>{const it=p.items||[];return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 個目標</span>${p.mid?`<span class="mid">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的目標</li>'}</ul>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:34px;padding:4px 12px;font-size:13px;margin-top:8px">刪除這張（管理者）</button>`:''}</details>`};
   cloud={save(){clearTimeout(t);t=setTimeout(push,800)},
     wall(){$('wall').innerHTML='<p class="tip">讀取中…</p>';db.collection('shared').get().then(q=>{const a=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>(p.items&&p.items.length)||p.mid);$('wall').innerHTML=a.length?a.map(card).join(''):'<p class="note">還沒有人共享目標。</p>'}).catch(()=>{$('wall').innerHTML='<p class="note">Mac 核准你之後，這裡就會出現大家共享的目標。</p>'})},
     admin(){db.collection('requests').get().then(q=>{$('reqs').innerHTML=q.docs.map(d=>{const r=d.data();return `<div><span>${esc(r.name||'')}　${esc(d.id)}</span><span><button type="button" data-ok="${esc(d.id)}">核准</button> <button type="button" class="g" data-no="${esc(d.id)}">略過</button></span></div>`}).join('')||'<p class="tip">沒有待核准的人。</p>'});
