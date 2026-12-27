@@ -5,6 +5,7 @@
 <meta name="claude:search" content="瑞禾開發同仁的 2027 年度目標九宮格。中間寫年底想成為的樣子，周圍八格填 5 到 8 個目標並分成工作、學習成長、健康、生活四類，點每格用以終為始的方式從年底往回推 Q3、Q2、Q1 與一月第一步。填完可用 LINE 傳出，資料只存在自己的瀏覽器。">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-H5VLHW8761"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-H5VLHW8761');</script>
+<script>(function(){var u=navigator.userAgent||'';if(/\bLine\//i.test(u)&&!/openExternalBrowser=1/.test(location.search)){var q=location.search?location.search+'&':'?';location.replace(location.pathname+q+'openExternalBrowser=1'+location.hash)}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -124,6 +125,7 @@ ol.how{font-size:14px;padding-inline-start:1.1em;margin-top:10px}
 <li>每個目標可以勾「與大家共享」，沒勾的只有自己看得到。共享要先登入，Mac 核准後也能看到大家共享的目標。</li>
 <li>想填仔細的人：每格可以展開「從年底往回推」；選工作或財務時，還會出現收入與業績計算。不填也沒關係。</li>
 </ol>
+<div class="note" id="inapp" hidden style="background:#fff7d6;border-color:#f2d24b"><b>請改用 Chrome 或 Safari 開啟</b><br>目前是在 App 內建的瀏覽器裡，Google 不允許在這裡登入。按右上角「⋮」或「⋯」選「用瀏覽器開啟」，或複製網址貼到 Chrome／Safari。<br><button type="button" id="cplink" style="margin-top:8px">複製網址</button></div>
 <div class="auth" id="auth"><button type="button" id="login">用 Google 帳號登入</button><span class="tip" style="margin:0">登入後存雲端，換手機也看得到，也能和大家共享。</span></div>
 </div></header>
 
@@ -259,13 +261,16 @@ const text=(only)=>{const L=[`【${S.name.trim()||'＿＿'}｜2027 目標九宮�
   const u=S.cells.filter(x=>x.g&&x.c===''&&(!only||x.sh));if(u.length){L.push('','〔未分類〕');u.forEach(x=>L.push(`・${x.g}`))}
   return L.join('\n')};
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(text(false));$('msg').textContent='已複製全部內容（含未共享）。'}catch(e){$('msg').textContent='無法自動複製，請改用 LINE 傳送。'}});
+const INAPP=/FBAN|FBAV|Instagram|\bLine\/|MicroMessenger|; wv\)|WebView/i.test(navigator.userAgent||'');
+if(INAPP)$('inapp').hidden=false;
+$('cplink').addEventListener('click',async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u);$('cplink').textContent='已複製，請貼到 Chrome／Safari'}catch(e){$('cplink').textContent=u}});
 const FB={apiKey:"AIzaSyDaszIav6yWxH0i0Wqk57JAucY9zgVm2RU",authDomain:"ruihe-goal-2027.firebaseapp.com",projectId:"ruihe-goal-2027",storageBucket:"ruihe-goal-2027.firebasestorage.app",messagingSenderId:"593730225625",appId:"1:593730225625:web:5b331a99a1f37a2e5345c8"};
 const view=v=>{['mine','wall','admin'].forEach(k=>$('v_'+k).hidden=k!==v);$('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));if(v==='wall')cloud&&cloud.wall();if(v==='admin')cloud&&cloud.admin()};
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)view(b.dataset.v)});
 if(window.firebase&&FB.apiKey.indexOf('__')<0){
   firebase.initializeApp(FB);const au=firebase.auth(),db=firebase.firestore();
   let pend=false;
-  const signIn=()=>{pend=true;return au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>{pend=false;if(r&&r.user&&(!U||U.uid!==r.user.uid))show(r.user)}).catch(e=>{if(/popup/.test(e.code))au.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else $('msg').textContent='登入失敗：'+e.message})};
+  const signIn=()=>{if(INAPP){$('inapp').hidden=false;$('inapp').scrollIntoView({block:'center'});return}pend=true;return au.signInWithPopup(new firebase.auth.GoogleAuthProvider()).then(r=>{pend=false;if(r&&r.user&&(!U||U.uid!==r.user.uid))show(r.user)}).catch(e=>{if(/popup/.test(e.code))au.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else $('msg').textContent='登入失敗：'+e.message})};
   addEventListener('focus',()=>{if(!pend)return;pend=false;setTimeout(()=>{const u=au.currentUser;if(u&&(!U||U.uid!==u.uid))show(u)},1200)});
   $('login').addEventListener('click',signIn);
   let t=null,U=null;
