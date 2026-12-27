@@ -120,6 +120,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
 #e_log{min-height:90px}
 .cell .ln{display:flex;gap:4px;align-items:flex-start}
 .cell .ln.ok{color:#2e7d4f}
+.cell .lnd{font-size:10.5px;font-weight:400;color:#2e7d4f;white-space:nowrap}
 .cell .ck{flex:none;display:inline-grid;place-items:center;width:17px;height:17px;margin-top:1px;border:1.5px solid rgba(0,0,0,.35);border-radius:4px;background:#fff;font-style:normal;font-size:12px;font-weight:700;color:#fff;cursor:pointer}
 .cell .ck[aria-checked=true]{background:#3c9a5f;border-color:#3c9a5f}
 .cell .m{display:flex;align-items:center;gap:5px}
@@ -253,7 +254,7 @@ const TODAY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const DN=(x,k)=>(x.d&&x.d[k])||'';
 const DK=(x,k)=>`<span class="dk"><label><input type="checkbox" data-dk="${k}"${DN(x,k)?' checked':''}> 完成</label><input type="date" data-dd="${k}" value="${DN(x,k)}"${DN(x,k)?'':' hidden'} aria-label="完成日期"></span>`;
 const LNS=x=>String(x.g||'').split('\n').map(t=>t.trim()).filter(Boolean);
-const GL=x=>{const a=LNS(x);return a.length<2?esc(x.g):a.map((t,j)=>`<span class="ln${DN(x,'l'+j)?' ok':''}"><i class="ck" data-ck="l${j}" role="checkbox" aria-checked="${!!DN(x,'l'+j)}">${DN(x,'l'+j)?'✓':''}</i>${esc(t)}</span>`).join('')};
+const GL=x=>{const a=LNS(x);return a.length<2?esc(x.g):a.map((t,j)=>`<span class="ln${DN(x,'l'+j)?' ok':''}"><i class="ck" data-ck="l${j}" role="checkbox" aria-checked="${!!DN(x,'l'+j)}">${DN(x,'l'+j)?'✓':''}</i><span>${esc(t)}${DN(x,'l'+j)?` <small class="lnd">${DT(DN(x,'l'+j))}</small>`:''}</span></span>`).join('')};
 const TG=(x,k)=>{x.d=x.d||{};x.d[k]=x.d[k]?'':TODAY()};
 const LK=x=>{const a=LNS(x);return a.length<2?'':`<p class="tip" style="margin:4px 0 0">分項完成：</p>${a.map((t,j)=>`<div><span>${esc(t)}</span>${DK(x,'l'+j)}</div>`).join('')}`};
 const QS=x=>{const r=[['1月','s'],['3月','q1'],['6月','q2'],['9月','q3']].filter(([,k])=>x[k]);return r.length?`<span class="qs">${r.map(([t,k])=>`<span class="q${DN(x,k)?' ok':''}"><b>${DN(x,k)?'✓':''}${t}</b> ${esc(x[k])}${DN(x,k)?` <small>${DT(DN(x,k))}</small>`:''}</span>`).join('')}</span>`:''};
