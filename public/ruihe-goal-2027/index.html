@@ -32,7 +32,9 @@ ol.how li{margin:2px 0}
 .cell .cat{font-size:12px;font-weight:700}
 .cell .g{white-space:pre-line;font-weight:700;font-size:clamp(14px,2.2vw,17px);line-height:1.3;overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
 .cell .m{font-size:13px;margin-top:auto}
-.cell .q{font-size:12px;color:var(--mute);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cell .qs{display:flex;flex-direction:column;gap:1px;border-top:1px dashed rgba(0,0,0,.12);padding-top:4px}
+.cell .q{font-size:12px;color:#5d6368;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.cell .q b{font-weight:700;color:var(--ink);margin-inline-end:2px}
 .cell.empty .g{color:var(--mute);font-weight:400}
 .cell.mid{background:linear-gradient(135deg,#ffcf8a,#ff9b7a);color:#4a2615;border:2px solid #f08a5d;box-shadow:0 4px 14px rgba(240,138,93,.35)}
 .cell.mid .g{-webkit-line-clamp:5}
@@ -68,6 +70,7 @@ details.calc.more summary{background:none;padding:0}
 .pc h3{margin:0 0 4px;font-size:18px}
 .pc .mid{white-space:pre-line;background:linear-gradient(135deg,#ffe1b8,#ffc4ae);border-left:4px solid #f08a5d;border-radius:10px;padding:6px 10px;margin:6px 0;font-size:15px}
 .pc ul{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.pc .pq{display:block;font-size:12.5px;color:#5d6368;white-space:normal}.pc .pq b{color:var(--ink)}
 .pc li{white-space:pre-line;border-radius:10px;padding:6px 10px;font-size:15px}
 .pc li small{display:block;font-size:12px;color:var(--mute)}
 .adm{display:grid;gap:8px;margin-top:10px}
@@ -113,7 +116,7 @@ ol.how{font-size:14px;padding-inline-start:1.1em;margin-top:10px}
 .cell .g{font-size:13.5px;-webkit-line-clamp:4}
 .cell.mid .g{-webkit-line-clamp:6}
 .cell .m{font-size:11px}
-.cell .q{display:none}
+.cell .q{font-size:10.5px}
 .cell .sh{padding:3px;top:4px;right:4px}.cell .sh i{display:none}
 .ed{padding:12px;border-radius:12px;scroll-margin-top:8px}
 .ed h2{font-size:18px}
@@ -207,8 +210,10 @@ const REQ=[0,3,2];
 const has=c=>S.cells.some(x=>x.g&&String(x.c)===String(c));
 const miss=()=>REQ.filter(c=>!has(c)).map(c=>CAT[c]);
 let wasDone=null;
-function prog(){const d=REQ.map(c=>has(c)),n=d.filter(Boolean).length,all=S.cells.filter(x=>x.g).length;const el=$('prog');el.className='prog'+(n===3?' done':'');if(wasDone===false&&n===3){el.animate&&el.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500})}wasDone=n===3;el.innerHTML=`<span class="dots">${REQ.map((c,i)=>`<span class="${d[i]?'on':''}">${d[i]?'✓':CAT[c][0]}</span>`).join('')}</span><span>${n===3?`完成了！目前 ${all} 個目標。${document.getElementById('logout')?'想分享的記得勾「共享」，也可以再多加幾個。':'<b>按上方「用 Google 帳號登入」存到雲端</b>，換手機也不會不見。'}`:`已完成 ${n}／3，還差：${REQ.filter((c,i)=>!d[i]).map(c=>CAT[c]).join('、')}`}</span>`}
+const CHEER=a=>a>8?`超過九宮格了！${a} 個目標，全力以赴 🔥 `:a===8?`九宮格填滿了！8 個目標 🎉 `:a>=5?`很棒！已經 ${a} 個目標，比基本多寫了 ${a-3} 個 👍 `:a===4?`完成了！4 個目標，再一個就 5 個了。`:`完成了！目前 ${a} 個目標。`;
+function prog(){const d=REQ.map(c=>has(c)),n=d.filter(Boolean).length,all=S.cells.filter(x=>x.g).length;const el=$('prog');el.className='prog'+(n===3?' done':'');if(wasDone===false&&n===3){el.animate&&el.animate([{transform:'scale(1)'},{transform:'scale(1.04)'},{transform:'scale(1)'}],{duration:500})}wasDone=n===3;el.innerHTML=`<span class="dots">${REQ.map((c,i)=>`<span class="${d[i]?'on':''}">${d[i]?'✓':CAT[c][0]}</span>`).join('')}</span><span>${n===3?`${CHEER(all)}${document.getElementById('logout')?(all>=8?'挑幾個勾「共享」，給大家當榜樣。':'想分享的記得勾「共享」，也可以再多加幾個。'):'<b>按上方「用 Google 帳號登入」存到雲端</b>，換手機也不會不見。'}`:`已完成 ${n}／3，還差：${REQ.filter((c,i)=>!d[i]).map(c=>CAT[c]).join('、')}`}</span>`}
 function legend(){prog();$('legend').innerHTML=CAT.map((c,i)=>`<span style="background:var(--c${i})">${c}${REQ.includes(i)?(has(i)?' <span class="ok">✓</span>':' <span class="no">必填</span>'):'（選填）'}</span>`).join('')}
+const QS=x=>{const r=[['1月','s'],['3月','q1'],['6月','q2'],['9月','q3']].filter(([,k])=>x[k]);return r.length?`<span class="qs">${r.map(([t,k])=>`<span class="q"><b>${t}</b> ${esc(x[k])}</span>`).join('')}</span>`:''};
 const blank=()=>({c:'',g:'',m:'',q3:'',q2:'',q1:'',s:'',sh:false});
 function grid(){
   legend();{const n=S.cells.length+1,Z='零一二三四五六七八九十';$('nX').textContent=n<=10?Z[n]:n<20?'十'+Z[n-10]:String(n)}
@@ -221,7 +226,7 @@ function grid(){
   $('grid').innerHTML=h;
 }
 function cellH(i){const x=S.cells[i],has=!!x.g;const bg=x.c!==''?`background:var(--c${x.c})`:'';
-    return `<button type="button" class="cell${has?'':' empty'}${cur===i?' on':''}" data-i="${i}" style="${bg}">${x.sh&&has?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">${x.c!==''?esc(CL(x)):'目標 '+(i+1)}</span><span class="g">${has?esc(x.g):(x.c!==''?'點我，選一個建議':'點這裡填寫')}</span>${x.m?`<span class="m">${x.m} 月完成</span>`:''}${x.s?`<span class="q">第一步：${esc(x.s)}</span>`:''}</button>`}
+    return `<button type="button" class="cell${has?'':' empty'}${cur===i?' on':''}" data-i="${i}" style="${bg}">${x.sh&&has?'<span class="sh" title="已共享"><svg viewBox=\"0 0 24 24\" width=\"14\" height=\"14\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z\"/></svg><i>共享</i></span>':''}<span class="cat">${x.c!==''?esc(CL(x)):'目標 '+(i+1)}</span><span class="g">${has?esc(x.g):(x.c!==''?'點我，選一個建議':'點這裡填寫')}</span>${x.m?`<span class="m">${x.m} 月完成</span>`:''}${QS(x)}</button>`}
 function editor(){
   if(cur===99){
     $('ed').innerHTML=`<h2>2027 年底的我</h2><p class="tip">想像 12 月 31 日回頭看這一年，你希望自己是什麼樣子？一句話也可以，寫得越具體越有畫面。</p><div class="chips">${MIDS.map((t,j)=>`<button type="button" class="chip" data-m="${j}">${esc(t)}</button>`).join('')}</div><textarea id="e_mid" placeholder="例：在台中工業區被客戶記得的廠房顧問，身體更好，家人也更常見到我">${esc(S.mid)}</textarea><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回九宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
@@ -288,9 +293,9 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   addEventListener('focus',()=>{if(!pend)return;pend=false;setTimeout(()=>{const u=au.currentUser;if(u&&(!U||U.uid!==u.uid))show(u)},1200)});
   $('login').addEventListener('click',signIn);
   let t=null,U=null,ADMIN=false;
-  const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m})),at:firebase.firestore.FieldValue.serverTimestamp()});
+  const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m,s:x.s||'',q1:x.q1||'',q2:x.q2||'',q3:x.q3||''})),at:firebase.firestore.FieldValue.serverTimestamp()});
   const push=()=>Promise.all([db.doc('users/'+U.uid).set({S,at:firebase.firestore.FieldValue.serverTimestamp()}),db.doc('shared/'+U.uid).set(pub())]).then(()=>$('msg').textContent='已同步到雲端。').catch(e=>$('msg').textContent='同步失敗，已先存在這台裝置：'+e.code);
-  const card=p=>`<div class="pc"><h3>${esc(p.name||p.email||'')}</h3>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:36px;padding:4px 12px;font-size:13px;margin-bottom:6px">刪除這張（管理者）</button>`:''}${p.mid?`<div class="mid">${esc(p.mid)}</div>`:''}<ul>${(p.items||[]).map(x=>`<li style="background:var(--c${/^\d$/.test(x.c)?x.c:0})"><small>${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}${x.m?'・'+esc(x.m)+' 月':''}</small>${esc(x.g)}</li>`).join('')||'<li>還沒有共享的目標</li>'}</ul></div>`;
+  const card=p=>`<div class="pc"><h3>${esc(p.name||p.email||'')}</h3>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:36px;padding:4px 12px;font-size:13px;margin-bottom:6px">刪除這張（管理者）</button>`:''}${p.mid?`<div class="mid">${esc(p.mid)}</div>`:''}<ul>${(p.items||[]).map(x=>`<li style="background:var(--c${/^\d$/.test(x.c)?x.c:0})"><small>${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}${x.m?'・'+esc(x.m)+' 月':''}</small>${esc(x.g)}${[['1月','s'],['3月','q1'],['6月','q2'],['9月','q3']].filter(([,k])=>x[k]).map(([t,k])=>`<span class="pq"><b>${t}</b> ${esc(x[k])}</span>`).join('')}</li>`).join('')||'<li>還沒有共享的目標</li>'}</ul></div>`;
   cloud={save(){clearTimeout(t);t=setTimeout(push,800)},
     wall(){$('wall').innerHTML='<p class="tip">讀取中…</p>';db.collection('shared').get().then(q=>{const a=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(p=>(p.items&&p.items.length)||p.mid);$('wall').innerHTML=a.length?a.map(card).join(''):'<p class="note">還沒有人共享目標。</p>'}).catch(()=>{$('wall').innerHTML='<p class="note">Mac 核准你之後，這裡就會出現大家共享的目標。</p>'})},
     admin(){db.collection('requests').get().then(q=>{$('reqs').innerHTML=q.docs.map(d=>{const r=d.data();return `<div><span>${esc(r.name||'')}　${esc(d.id)}</span><span><button type="button" data-ok="${esc(d.id)}">核准</button> <button type="button" class="g" data-no="${esc(d.id)}">略過</button></span></div>`}).join('')||'<p class="tip">沒有待核准的人。</p>'});
