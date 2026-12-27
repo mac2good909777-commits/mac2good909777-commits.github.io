@@ -49,6 +49,8 @@ ol.how li{margin:2px 0}
 .ok{color:#2f7a4f}.no{color:#b4442f}
 details.more{margin-top:10px}
 details.more summary{cursor:pointer;font-weight:500;min-height:44px;display:flex;align-items:center;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
+.chip{font-weight:500;font-size:14px;min-height:38px;padding:6px 12px;background:var(--c0);border-radius:999px}
 .ed{margin-top:16px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .ed h2{font-size:20px;margin:0 0 10px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:10px}
@@ -117,6 +119,15 @@ const EX=[
  {c:3,g:'每月一個自己的休息日',m:'12',q3:'維持每月一天',q2:'維持每月一天',q1:'排好前三個月的日期',s:'在行事曆畫下 1 月那一天'},
  {c:5,g:'全家出遊 2 次',m:'10',q3:'第二次出遊',q2:'第一次出遊',q1:'和家人排好兩次日期',s:'問家人想去哪裡'},
  {c:4,g:'存下 6 個月預備金',m:'12',q3:'存到 4.5 個月',q2:'存到 3 個月',q1:'每月固定轉存',s:'開一個專用帳戶'}];
+const SUG=[
+ [['年收入 150 萬、業績 300 萬','業績累計 225 萬','業績累計 150 萬','業績累計 75 萬','列出 50 家要拜訪的客戶'],['固定經營 100 組客戶名單','名單 80 組','名單 60 組','名單 40 組','把手機聯絡人整理成名單表'],['簽下 2 件億元以上委託','第 2 件委託','第 1 件委託','鎖定 10 家潛在客戶','挑出 10 家大面積廠房業主']],
+ [['考取不動產經紀人證照','考試','做完三年考古題','報名課程，每週讀 5 小時','查報名日期'],['讀完 8 本書，每本寫一頁筆記','讀完 6 本','讀完 4 本','讀完 2 本','選好第一本書'],['上 3 堂外訓課（稅務、法規、簡報）','第 3 堂','第 2 堂','第 1 堂','找好課程清單']],
+ [['減重 6 公斤','維持','減 6 公斤','減 3 公斤','買體重計，每天早上量'],['每週運動 3 次、每次 40 分鐘','參加一場路跑','固定每週 3 次','每週 2 次','排定固定運動時段'],['完成一次健康檢查','依建議追蹤','安排複檢','完成健檢','預約健檢']],
+ [['每月一天自己的休息日','維持每月一天','維持每月一天','排好前三個月日期','在行事曆畫下 1 月那天'],['完成一趟想去很久的旅行','出發','訂好行程','決定目的地與預算','列出想去的三個地方'],['每天晚上 11 點前睡','維持','維持','一週 5 天做到','手機 10:30 後不滑']],
+ [['存下 6 個月生活預備金','存到 4.5 個月','存到 3 個月','每月固定轉存','開一個專用帳戶'],['還清一筆貸款','剩最後幾期','還掉一半','訂好每月還款額','列出所有貸款與利率'],['每月記帳，掌握支出','維持','維持','連續記帳 3 個月','下載記帳 App']],
+ [['全家出遊 2 次','第二次出遊','第一次出遊','和家人排好日期','問家人想去哪裡'],['每週一次家庭晚餐','維持','維持','連續 12 週','和家人約好固定星期幾'],['陪孩子完成一件他想做的事','完成','進行中','和孩子一起訂好計畫','問孩子今年想做什麼']],
+ [['加入一個商務社團，認識 20 位新朋友','累計 15 位','累計 10 位','參加 3 次聚會、選定社團','問朋友推薦的社團'],['每月和 2 位老客戶吃飯或喝咖啡','累計 18 位','累計 12 位','累計 6 位','列出最想見的 10 位老客戶'],['認識 5 位能互相轉介的同業或專業人士（代書、會計師）','累計 4 位','累計 3 位','累計 1 位','列出想認識的人']],
+ [['完成玉山登頂','登頂','完成兩次訓練登山','開始每週爬樓梯','查申請入園日期'],['學會一項新技能（攝影、樂器、語言）','完成一個作品','每週練習 2 次','報名課程','選定要學的項目'],['完成一次單車環島或長程挑戰','出發','完成 100 公里騎乘','每週騎 1 次','準備裝備']]];
 const POS=[0,1,2,3,5,6,7,8];
 const KEY='ruihe-goal-2027-grid';
 let S={name:'',mid:'',cells:Array.from({length:8},()=>({c:'',g:'',m:'',q3:'',q2:'',q1:'',s:'',sh:false}))},cur=-1;
@@ -146,18 +157,19 @@ function editor(){
     $('ed').innerHTML=`<h2>2027 年底的我</h2><p class="tip">想像 12 月 31 日回頭看這一年，你希望自己是什麼樣子？一句話就好。</p><textarea id="e_mid" placeholder="例：在台中工業區被客戶記得的廠房顧問，身體更好，家人也更常見到我">${esc(S.mid)}</textarea><div class="nav" style="margin-top:10px"><span></span><button type="button" id="nx">下一格</button></div>`;
     $('e_mid').addEventListener('input',e=>{S.mid=e.target.value;grid();save()});
   }else if(cur>=0){
-    const x=S.cells[cur],ex=EX[cur%8];
+    const x=S.cells[cur],sg=x.c!==''?SUG[x.c]:null,ex=sg?{g:sg[0][0],q3:sg[0][1],q2:sg[0][2],q1:sg[0][3],s:sg[0][4]}:{g:'先選分類，下面會出現建議',q3:'',q2:'',q1:'',s:''};
     const f=(k,l,ph)=>`<div><b>${l}</b><input id="e_${k}" value="${esc(x[k])}" placeholder="${esc(ph)}"></div>`;
     $('ed').innerHTML=`<h2>目標 ${cur+1}</h2>
 <div class="row"><div><label class="f" for="e_c">分類</label><select id="e_c"><option value="">選分類</option>${CAT.map((c,i)=>`<option value="${i}"${String(x.c)===String(i)?' selected':''}>${c}</option>`).join('')}</select></div>
 <div><label class="f" for="e_m">完成月份（選填）</label><select id="e_m"><option value="">選月份</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${String(x.m)===String(i+1)?' selected':''}>${i+1} 月</option>`).join('')}</select></div></div>
 <label class="share"><input type="checkbox" id="e_sh"${x.sh?' checked':''}> 與大家共享這個目標</label>
-<label class="f" for="e_g">我的目標</label><p class="tip">一句話就好。有數字更好，不勉強。</p>
+<label class="f" for="e_g">我的目標</label>${sg?`<div class="chips">${sg.map((t,j)=>`<button type="button" class="chip" data-j="${j}">${esc(t[0])}</button>`).join('')}</div><p class="tip">點建議直接帶入，再改成自己的。</p>`:''}<p class="tip">一句話就好。有數字更好，不勉強。</p>
 <input id="e_g" value="${esc(x.g)}" placeholder="${esc(ex.g)}">
 <details class="more"${x.q1||x.q2||x.q3||x.s?' open':''}><summary>想填仔細一點：從年底往回推（選填）</summary>
 <div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div></details>
 <div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" id="nx">下一格</button></div>`;
-    ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save()}));
+    ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor()}));
+    $('ed').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const t=sg[+b.dataset.j];x.g=t[0];x.q3=t[1];x.q2=t[2];x.q1=t[3];x.s=t[4];grid();save();editor()}));
     $('e_sh').addEventListener('change',e=>{x.sh=e.target.checked;grid();save()});
     $('pv').addEventListener('click',()=>go(cur===0?99:cur-1));
   }else{$('ed').innerHTML='<p class="tip" style="margin:0">點上面任一格開始，灰字都是參考範例。建議從中間黃格開始。</p>';return}
