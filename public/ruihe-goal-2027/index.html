@@ -78,7 +78,7 @@ button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 <li>中間黃格：寫 2027 年底，你想成為什麼樣子。</li>
 <li>周圍格子：點一格寫一個目標並選分類。<b>工作、生活、健康至少各一個</b>，其他分類（學習成長、財務、家庭、人脈、興趣挑戰）自由選，數量不限，格子不夠可以加。能寫數字和月份更好，寫不出來也沒關係。</li>
 <li>每個目標可以勾「與大家共享」，沒勾的只有自己看得到。</li>
-<li>想填仔細的人：每格可以展開「從年底往回推」，下面也有收入與業績計算。不填也沒關係。</li>
+<li>想填仔細的人：每格可以展開「從年底往回推」；選工作或財務時，還會出現收入與業績計算。不填也沒關係。</li>
 </ol>
 </div></header>
 
@@ -87,7 +87,7 @@ button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 <div class="grid" id="grid"></div>
 <button type="button" class="g add" id="addc">＋ 再加一格目標</button>
 <div class="ed" id="ed"></div>
-<details class="calc more"><summary style="color:var(--ink)"><h2 style="margin:0">收入與業績計算（選用）</h2></summary>
+<details class="calc more" id="calcbox"><summary style="color:var(--ink)"><h2 style="margin:0">收入與業績計算（選用）</h2></summary>
 <p class="tip" style="margin:0">從想要的年收入往回推，需要做多少業績。獎金以業績的 50% 計算。</p>
 <div class="c4">
 <div><label class="f" for="k_inc">想要的年收入（萬）</label><input id="k_inc" type="number" inputmode="decimal" min="0" placeholder="150"></div>
@@ -95,7 +95,7 @@ button.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}
 <div><label class="f" for="k_avg">平均每件業績（萬，選填）</label><input id="k_avg" type="number" inputmode="decimal" min="0" placeholder="60"></div>
 </div>
 <div class="out" id="kout"></div>
-<button type="button" id="kput">放進九宮格當工作目標</button>
+<button type="button" id="kput">帶入這一格目標</button>
 </details>
 <div id="cfm" hidden><b>確定清除所有內容？</b> <button type="button" id="cy">清除</button> <button type="button" class="g" id="cn">取消</button></div>
 </main>
@@ -169,6 +169,7 @@ function editor(){
 <div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div></details>
 <div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" id="nx">下一格</button></div>`;
     ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor()}));
+    if(x.c==='0'||x.c==='4')$('ed').appendChild(CB);
     $('ed').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{const t=sg[+b.dataset.j];x.g=t[0];x.q3=t[1];x.q2=t[2];x.q1=t[3];x.s=t[4];grid();save();editor()}));
     $('e_sh').addEventListener('change',e=>{x.sh=e.target.checked;grid();save()});
     $('pv').addEventListener('click',()=>go(cur===0?99:cur-1));
@@ -190,9 +191,8 @@ function calc(){const inc=kn('k_inc'),pct=(parseFloat($('k_pct').value)||50)/100
   $('kout').innerHTML=R.map(r=>`<div><small>${r[0]}</small><b>${f1(r[1])}</b><small>${r[2]}</small></div>`).join('')+(demo?'<p class="tip" style="margin:0;align-self:center">目前用示範數字計算</p>':'');
   return {inc,biz,deal}}
 KI.forEach(i=>$(i).addEventListener('input',()=>{calc();try{const o={};KI.forEach(k=>o[k]=$(k).value);localStorage.setItem(KK,JSON.stringify(o))}catch(e){}}));
-$('kput').addEventListener('click',()=>{const k=calc();let i=S.cells.findIndex(x=>x.src==='calc');if(i<0)i=S.cells.findIndex(x=>!x.g);if(i<0){S.cells.push(blank(),blank(),blank());i=S.cells.length-3}
-  const x=S.cells[i];Object.assign(x,{c:'0',g:`年收入 ${f1(k.inc)} 萬、業績 ${f1(k.biz)} 萬`+(Number.isFinite(k.deal)?`、成交 ${k.deal} 件`:''),m:'12',q3:`業績累計約 ${f1(k.biz*0.75)} 萬`,q2:`業績累計約 ${f1(k.biz*0.5)} 萬`,q1:`業績累計約 ${f1(k.biz*0.25)} 萬`,s:'',src:'calc'});save();go(i)});
-calc();grid();editor();
+$('kput').addEventListener('click',()=>{const k=calc();if(cur<0||cur===99)return;const x=S.cells[cur];Object.assign(x,{g:`年收入 ${f1(k.inc)} 萬、業績 ${f1(k.biz)} 萬`+(Number.isFinite(k.deal)?`、成交 ${k.deal} 件`:''),m:x.m||'12',q3:`業績累計約 ${f1(k.biz*0.75)} 萬`,q2:`業績累計約 ${f1(k.biz*0.5)} 萬`,q1:`業績累計約 ${f1(k.biz*0.25)} 萬`});save();grid();editor()});
+calc();const CB=$('calcbox');CB.remove();grid();editor();
 
 const text=(only)=>{const L=[`【${S.name.trim()||'＿＿'}｜2027 目標九宮格${only?'（共享項目）':''}】`,`年底的我：${S.mid.trim()||'—'}`];
   if(C.inc)L.push(`收入計算：年收入 ${f1(C.inc)} 萬 → 業績 ${f1(C.biz)} 萬（每月約 ${f1(C.biz/12)} 萬）`);
@@ -203,7 +203,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 $('line').addEventListener('click',()=>{const m=miss(),n=S.cells.filter(x=>x.g&&x.sh).length;if(m.length){$('msg').textContent=`還缺：${m.join('、')}目標，各至少一個。`;return}if(!n){$('msg').textContent='還沒有勾選共享的目標，勾了才會傳出。';return}const a=document.createElement('a');a.href='https://line.me/R/share?text='+encodeURIComponent(text(true));a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();$('msg').textContent=`已開啟 LINE，只會傳出勾選共享的 ${n} 個目標。`});
 $('clear').addEventListener('click',()=>{$('cfm').hidden=false;$('cfm').scrollIntoView({block:'center'})});
 $('cn').addEventListener('click',()=>{$('cfm').hidden=true});
-$('cy').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}['k_inc','k_avg'].forEach(i=>$(i).value='');$('k_pct').value=50;S={name:'',mid:'',cells:Array.from({length:8},()=>({c:'',g:'',m:'',q3:'',q2:'',q1:'',s:'',sh:false}))};$('name').value='';cur=-1;$('cfm').hidden=true;grid();editor();scrollTo(0,0)});
+$('cy').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}['k_inc','k_avg'].forEach(i=>CB.querySelector('#'+i).value='');CB.querySelector('#k_pct').value=50;S={name:'',mid:'',cells:Array.from({length:8},()=>({c:'',g:'',m:'',q3:'',q2:'',q1:'',s:'',sh:false}))};$('name').value='';cur=-1;$('cfm').hidden=true;grid();editor();scrollTo(0,0)});
 }
 </script>
 </body></html>
