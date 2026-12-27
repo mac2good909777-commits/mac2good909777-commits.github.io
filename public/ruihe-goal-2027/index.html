@@ -49,9 +49,9 @@ ol.how li{margin:2px 0}
 .add{margin-top:10px}
 .ok{color:#2f7a4f}.no{color:#b4442f}
 details.more{margin-top:10px}
-details.more summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--ink);background:var(--c1);border-radius:10px;padding:8px 12px;list-style:none}
+details.more summary{cursor:pointer;font-weight:500;font-size:15px;min-height:44px;display:flex;align-items:center;gap:6px;color:var(--mute);border-top:1px dashed var(--line);padding:6px 2px;list-style:none}
 details.more summary::-webkit-details-marker{display:none}
-details.more summary::after{content:'＋';margin-inline-start:auto;font-size:20px}
+details.more summary::after{content:'＋';margin-inline-start:auto;font-size:16px}
 details.more[open] summary::after{content:'－'}
 details.calc.more summary{background:none;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
@@ -232,7 +232,7 @@ function editor(){
 ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_cn" value="${esc(x.cn||'')}" placeholder="例：信仰、志工、寵物" style="margin-bottom:10px">`:''}<label class="share"><input type="checkbox" id="e_sh"${x.sh?' checked':''}> 與大家共享這個目標</label>
 <label class="f" for="e_g">我的目標</label>${sg?`<div class="chips">${sg.map((t,j)=>`<button type="button" class="chip" data-j="${j}">${esc(t[0])}</button>`).join('')}</div><p class="tip">點建議直接帶入，再改成自己的。</p>`:''}<p class="tip">一句話也可以。加上數字和完成時間會更棒，例如「6 月前減重 5 公斤」。</p>
 <input id="e_g" value="${esc(x.g)}" placeholder="${esc(ex.g)}">
-<details class="more"${x.q1||x.q2||x.q3||x.s?' open':''}><summary>👉 點這裡展開：從年底往回推每一季（選填）</summary>
+<details class="more"${x.q1||x.q2||x.q3||x.s?' open':''}><summary>從年底往回推每一季（選填，點開）</summary>
 <div class="back">${f('q3','9 月底',ex.q3)}${f('q2','6 月底',ex.q2)}${f('q1','3 月底',ex.q1)}${f('s','1 月第一步',ex.s)}</div></details>
 <div class="nav"><button type="button" class="g" id="pv">上一格</button><button type="button" class="g up" id="upg">↑ 回九宮格</button><button type="button" id="nx">下一格</button></div>`;
     ['c','m','g','q3','q2','q1','s'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor()}));
