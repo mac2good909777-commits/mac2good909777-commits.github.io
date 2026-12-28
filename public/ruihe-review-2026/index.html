@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fbfaf7;--card:#fff;--ink:#2f3437;--mute:#7a7f84;--con:#f3efe6;--y:#fff1a8;--yd:#f2d24b;--line:#e6e1d6;
---c0:#fff3b8;--c1:#dcebf8;--c2:#dff1e2;--c3:#fbe3da;--c4:#e9e0f6;--c5:#fde2ec;--c6:#d9f0ee;--c7:#ece6d8;--c8:#e8ecef;--c9:#fbe7c2}
+--c0:#fff3b8;--c1:#dcebf8;--c2:#dff1e2;--c3:#fbe3da;--c4:#e9e0f6;--c5:#fde2ec;--c6:#d9f0ee;--c7:#ece6d8;--c8:#e8ecef;--c9:#fbe7c2;--c10:#e0e7ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:80px}
 .wrap{max-width:900px;margin:0 auto;padding:0 16px}
@@ -257,8 +257,8 @@ h1{font-size:26px}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT=['工作','學習成長','健康','生活','財務','家庭','人脈','興趣挑戰','自訂','夢幻逸品'];
-const ORD=[0,1,2,3,4,5,6,7,9,8];
+const CAT=['工作','學習成長','健康','生活','財務','家庭','人脈','興趣挑戰','自訂','夢幻逸品','技能/專業'];
+const ORD=[0,10,1,2,3,4,5,6,7,9,8];
 const SUG=[
  ['成交 4 件、業績 240 萬','開發 30 組新客戶名單','拿到第一件廠房委託','帶看 60 次','老客戶轉介成交 1 件'],
  ['考取不動產經紀人證照','讀完 6 本書','上完稅務或法規課程','學會用 AI 做簡報、整理資料','熟悉工業區的使用分區與法規'],
@@ -269,7 +269,8 @@ const SUG=[
  ['認識 10 位能互相轉介的同業或專業人士','加入一個商務社團','和 10 位老客戶重新聯絡','有客戶主動介紹朋友給我','認識一位很值得學習的前輩'],
  ['完成一座百岳','學會一項新技能（攝影、樂器、語言）','完成一次長程單車或挑戰','第一次上台分享','做了一件以前不敢做的事'],
  [],
- ['送自己一支想了很久的錶','換了新車','犒賞自己一趟出國旅行','買到一直想要的東西','給家人一份大禮']];
+ ['送自己一支想了很久的錶','換了新車','犒賞自己一趟出國旅行','買到一直想要的東西','給家人一份大禮'],
+ ['能獨立解說工業區使用分區與法規','學會獨立估價','獨立完成一件廠房買賣或租賃','學會用 AI 做物件簡報與市場分析','熟悉一個工業區的行情與業主']];
 const LV={a:['🏆','超標'],b:['✓','達成'],c:['◐','部分達成'],d:['🌱','還在路上']};
 const NX={go:'2027 延續',up:'2027 升級',ok:'告一段落'};
 const CL=x=>x.c==='8'?(x.cn||'自訂'):CAT[x.c];
@@ -388,7 +389,7 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',midC:S.midC||'gold',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m||'',lv:x.lv||'',how:x.how||'',nx:x.nx||''})),at:TS()});
   const push=()=>Promise.all([db.doc('users/'+U.uid).set({R26:S,at26:TS()},{mergeFields:['R26','at26']}),db.doc('shared/'+U.uid).set({R26:pub()},{mergeFields:['R26']})]).then(()=>$('msg').textContent='已同步到雲端。').catch(e=>$('msg').textContent='同步失敗，已先存在這台裝置：'+e.code);
   const RK={a:0,b:1,c:2,d:3};
-  const IT=x=>{const tag=`<i style="background:var(--c${/^\d$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,l=LV[x.lv],row=`${tag}<span class="pg">${esc(LNS(x).join('、'))}</span>${l?`<span class="lvt v${x.lv}">${l[0]} ${l[1]}</span>`:''}${x.m?`<small>${esc(x.m)}月</small>`:''}`,T=x.lv==='a'?' class="top"':x.lv==='b'?' class="win"':'',q=(x.how?`<span class="pq"><b>💡</b> ${esc(x.how)}</span>`:'')+(x.nx&&NX[x.nx]?`<span class="pq"><b>→</b> ${NX[x.nx]}</span>`:'');return q?`<li${T}><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li${T}><div class="pr">${row}</div></li>`};
+  const IT=x=>{const tag=`<i style="background:var(--c${/^\d+$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,l=LV[x.lv],row=`${tag}<span class="pg">${esc(LNS(x).join('、'))}</span>${l?`<span class="lvt v${x.lv}">${l[0]} ${l[1]}</span>`:''}${x.m?`<small>${esc(x.m)}月</small>`:''}`,T=x.lv==='a'?' class="top"':x.lv==='b'?' class="win"':'',q=(x.how?`<span class="pq"><b>💡</b> ${esc(x.how)}</span>`:'')+(x.nx&&NX[x.nx]?`<span class="pq"><b>→</b> ${NX[x.nx]}</span>`:'');return q?`<li${T}><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li${T}><div class="pr">${row}</div></li>`};
   const WIN=p=>(p.items||[]).filter(x=>x.lv==='a'||x.lv==='b');
   const card=p=>{const it=(p.items||[]).slice().sort((a,b)=>(RK[a.lv]??9)-(RK[b.lv]??9));return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 件</span>${WIN(p).length?`<span class="pw">🏆 達成 ${WIN(p).length}</span>`:''}${p.mid?`<span class="mid" style="${(c=>`border-left-color:${c[3]};background:linear-gradient(135deg,${c[0]}55,${c[1]}66)`)(MC[p.midC]||MC.gold)}">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的項目</li>'}</ul></details>`};
   cloud={save(){clearTimeout(t);t=setTimeout(push,800)},

@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fbfaf7;--card:#fff;--ink:#2f3437;--mute:#7a7f84;--con:#f3efe6;--y:#fff1a8;--yd:#f2d24b;--line:#e6e1d6;
---c0:#fff3b8;--c1:#dcebf8;--c2:#dff1e2;--c3:#fbe3da;--c4:#e9e0f6;--c5:#fde2ec;--c6:#d9f0ee;--c7:#ece6d8;--c8:#e8ecef;--c9:#fbe7c2}
+--c0:#fff3b8;--c1:#dcebf8;--c2:#dff1e2;--c3:#fbe3da;--c4:#e9e0f6;--c5:#fde2ec;--c6:#d9f0ee;--c7:#ece6d8;--c8:#e8ecef;--c9:#fbe7c2;--c10:#e0e7ff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk","Noto Sans TC","Microsoft JhengHei",sans-serif;overflow-x:clip;padding-bottom:80px}
 .wrap{max-width:900px;margin:0 auto;padding:0 16px}
@@ -239,8 +239,8 @@ h1{font-size:26px}
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const CAT=['工作','學習成長','健康','生活','財務','家庭','人脈','興趣挑戰','自訂','夢幻逸品'];
-const ORD=[0,1,2,3,4,5,6,7,9,8];
+const CAT=['工作','學習成長','健康','生活','財務','家庭','人脈','興趣挑戰','自訂','夢幻逸品','技能/專業'];
+const ORD=[0,10,1,2,3,4,5,6,7,9,8];
 const EX=[
  {c:0,g:'年收入 150 萬、業績 300 萬',m:'12',q3:'業績累計 225 萬',q2:'業績累計 150 萬',q1:'業績累計 75 萬',s:'列出 50 家要拜訪的傳產法人'},
  {c:0,g:'固定經營 100 組客戶名單',m:'12',q3:'名單 80 組',q2:'名單 60 組',q1:'名單 40 組，每週新增 3 組',s:'把手機聯絡人整理成名單表'},
@@ -259,6 +259,7 @@ const SUG=[
  [['全家出遊 2 次','第二次出遊','第一次出遊','和家人排好日期','問家人想去哪裡'],['每週一次家庭晚餐','維持','維持','連續 12 週','和家人約好固定星期幾'],['陪孩子完成一件他想做的事','完成','進行中','和孩子一起訂好計畫','問孩子今年想做什麼']],
  [['加入一個商務社團，認識 20 位新朋友','累計 15 位','累計 10 位','參加 3 次聚會、選定社團','問朋友推薦的社團'],['每月和 2 位老客戶吃飯或喝咖啡','累計 18 位','累計 12 位','累計 6 位','列出最想見的 10 位老客戶'],['認識 5 位能互相轉介的同業或專業人士（代書、會計師）','累計 4 位','累計 3 位','累計 1 位','列出想認識的人']],
  [['完成玉山登頂','登頂','完成兩次訓練登山','開始每週爬樓梯','查申請入園日期'],['學會一項新技能（攝影、樂器、語言）','完成一個作品','每週練習 2 次','報名課程','選定要學的項目'],['完成一次單車環島或長程挑戰','出發','完成 100 公里騎乘','每週騎 1 次','準備裝備']]];
+SUG[10]=[['熟悉工業區使用分區與法規，能獨立解說','能獨立處理一件變更或申請案','整理好常見法規重點筆記','讀完工業區開發與使用法規','列出最常被客戶問的 10 個問題'],['學會獨立估價：每月估 2 個物件','累計估 18 個','累計估 12 個','累計估 6 個','跟前輩學一次估價流程'],['學會用 AI 做物件簡報與市場分析','每件物件都用 AI 做簡報','做出 5 份物件簡報','做出第一份物件簡報','選好一個 AI 工具並試用']];
 SUG[9]=[['業績達 300 萬，送自己一支名錶','業績累計 225 萬，去專櫃試戴','業績累計 150 萬','業績累計 75 萬，照片設成手機桌布','選好款式、記下價格'],['成交 10 件，換一台新車','成交 8 件，預約試駕','成交 5 件','成交 2 件','把車型照片貼在辦公桌'],['存滿 30 萬旅費，年底出國犒賞自己','存到 22 萬，訂機票','存到 15 萬','存到 7.5 萬','開旅費專戶，每月存 2.5 萬']];
 const CL=x=>x.c==='8'?(x.cn||'自訂'):CAT[x.c];
 const MC={orange:['#ffb36b','#ff7f50','#e8553a','#c9452c','232,85,58','橘'],red:['#ff8a8a','#e5484d','#b4232a','#8f1a20','180,35,42','紅'],blue:['#7cc4ff','#3b82f6','#1d4ed8','#1e3a8a','29,78,216','藍'],green:['#8ee0a8','#34a865','#1f7a47','#155c35','31,122,71','綠'],purple:['#c9a7ff','#8b5cf6','#6d28d9','#4c1d95','109,40,217','紫'],gold:['#ffe08a','#f5b82e','#c88a0a','#8a5d00','200,138,10','金'],navy:['#5b6b8c','#2f3b55','#1b2335','#0d1220','27,35,53','墨']};
@@ -382,7 +383,7 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   const pub=()=>({name:S.name||U.displayName||'',email:U.email,mid:S.midSh?S.mid:'',midC:S.midC||'',items:S.cells.filter(x=>x.g&&x.sh).map(x=>({c:x.c,cn:x.cn||'',g:x.g,m:x.m,s:x.s||'',q1:x.q1||'',q2:x.q2||'',q3:x.q3||'',d:x.d||{}})),at:firebase.firestore.FieldValue.serverTimestamp()});
   const push=()=>{const P=pub();return Promise.all([db.doc('users/'+U.uid).set({S,at:firebase.firestore.FieldValue.serverTimestamp()},{mergeFields:['S','at']}),db.doc('shared/'+U.uid).set(P,{mergeFields:Object.keys(P)})]).then(()=>$('msg').textContent='已同步到雲端。').catch(e=>$('msg').textContent='同步失敗，已先存在這台裝置：'+e.code)};
   const QL=x=>[['1月','s'],['3月','q1'],['6月','q2'],['9月','q3']].filter(([,k])=>x[k]).map(([t,k])=>`<span class="pq${DN(x,k)?' ok':''}"><b>${DN(x,k)?'✓':''}${t}</b> ${esc(x[k])}</span>`).join('');
-  const IT=x=>{const tag=`<i style="background:var(--c${/^\d$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,row=`${tag}<span class="pg">${DN(x,'g')?'<b class="okb">✓</b> ':''}${LNS(x).length<2?esc(x.g):LNS(x).map((t,j)=>`${j?'\n':''}${DN(x,'l'+j)?`<span class="lok">✓ ${esc(t)} <small>${DT(DN(x,'l'+j))}</small></span>`:'・'+esc(t)}`).join('')}</span>${DN(x,'g')?`<span class="wb">🏆 ${DT(DN(x,'g'))} 達成</span>`:x.m?`<small>${esc(x.m)}月</small>`:''}`,q=QL(x),W=DN(x,'g')?' class="win"':'';return q?`<li${W}><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li${W}><div class="pr">${row}</div></li>`};
+  const IT=x=>{const tag=`<i style="background:var(--c${/^\d+$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,row=`${tag}<span class="pg">${DN(x,'g')?'<b class="okb">✓</b> ':''}${LNS(x).length<2?esc(x.g):LNS(x).map((t,j)=>`${j?'\n':''}${DN(x,'l'+j)?`<span class="lok">✓ ${esc(t)} <small>${DT(DN(x,'l'+j))}</small></span>`:'・'+esc(t)}`).join('')}</span>${DN(x,'g')?`<span class="wb">🏆 ${DT(DN(x,'g'))} 達成</span>`:x.m?`<small>${esc(x.m)}月</small>`:''}`,q=QL(x),W=DN(x,'g')?' class="win"':'';return q?`<li${W}><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li${W}><div class="pr">${row}</div></li>`};
   const ACH=p=>{const r=[];(p.items||[]).forEach(x=>{if(DN(x,'g'))r.push({t:LNS(x).join('、'),d:DN(x,'g'),big:1});LNS(x).forEach((t,j)=>{if(DN(x,'l'+j))r.push({t,d:DN(x,'l'+j)})});['s','q1','q2','q3'].forEach(k=>{if(x[k]&&DN(x,k))r.push({t:x[k],d:DN(x,k)})})});return r};
   const card=p=>{const it=p.items||[];return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 個目標</span>${ACH(p).length?`<span class="pw">🏆 已達成 ${ACH(p).length}</span>`:''}${p.mid?`<span class="mid" style="${(c=>`border-left-color:${c[3]};background:linear-gradient(135deg,${c[0]}55,${c[1]}66)`)(MC[p.midC]||MC.orange)}">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的目標</li>'}</ul>${ADMIN&&p.id!==U.uid?`<button type="button" class="g" data-del="${esc(p.id)}" style="min-height:34px;padding:4px 12px;font-size:13px;margin-top:8px">刪除這張（管理者）</button>`:''}</details>`};
   cloud={save(){clearTimeout(t);t=setTimeout(push,800)},
