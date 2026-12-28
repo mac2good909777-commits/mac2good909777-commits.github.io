@@ -69,7 +69,8 @@ details.more summary::after{content:'＋';margin-inline-start:auto;font-size:16p
 details.more[open] summary::after{content:'－'}
 details.calc.more summary{background:none;padding:0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
-.chip{font-weight:500;font-size:14px;min-height:38px;padding:6px 12px;background:var(--c0);border-radius:999px}
+.chip{font-weight:500;font-size:14px;min-height:38px;padding:6px 12px;background:var(--c0);border-radius:999px;border:1.5px solid transparent}.chip[aria-pressed=true]{background:#e3f6e8;border-color:#3c9a5f;color:#1f6b3d;font-weight:700}.chip[aria-pressed=true]::before{content:'✓ '}
+#shr.done{background:#3c9a5f;border-color:#3c9a5f;color:#fff}
 .auth{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;font-size:15px}
 .auth img{width:28px;height:28px;border-radius:50%}
 .tabs{display:flex;gap:6px;margin:16px 0 0;flex-wrap:wrap}
@@ -264,6 +265,7 @@ h1{font-size:26px}
 <script>
 {
 const $=i=>document.getElementById(i);
+const TGT=(v,t)=>{v=String(v||'');const a=v.split('\n').map(s=>s.trim()).filter(Boolean);const k=a.indexOf(t);if(k>=0)a.splice(k,1);else a.push(t);return a.join('\n')};const HAS=(v,t)=>String(v||'').split('\n').map(s=>s.trim()).includes(t);
 {const q=location.search.match(/[?&]u=[^&]*/);if(q)['y26','y27'].forEach(i=>{const a=$(i);if(a)a.href+='?'+q[0].slice(1)})}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CAT=['工作','學習成長','健康','生活','財務','家庭','人脈','興趣挑戰','自訂','夢幻逸品','技能/專業'];
@@ -326,9 +328,9 @@ function cellH(i){const S=RO||CS();const x=S.cells[i],hv=!!x.g;const bg=x.c!==''
   return `<div role="button" tabindex="0" class="cell${hv?'':' empty'}${cur===i?' on':''}${hv&&(x.lv==='a'||x.lv==='b')?' lv'+x.lv:''}" data-i="${i}" style="${bg}">${x.sh&&hv?SHI:''}<span class="cat">${x.c!==''?esc(CL(x)):'第 '+(i+1)+' 件'}</span><span class="g">${hv?esc(x.g):(x.c!==''?'點我選建議':'點這裡填寫')}</span>${hv&&x.how&&x.how.trim()?`<span class="hw">💡 ${esc(x.how.trim().split('\n')[0])}</span>`:''}${hv?BD(x):''}</div>`}
 function editor(){if(RO){roEd();return}
   if(cur===99){
-    $('ed').innerHTML=`<h2>我的 2026</h2><p class="tip">回頭看這一年，用一句話形容自己。可以是一個字、一個畫面，或最驕傲的一件事。</p><div class="chips">${MIDS.map((t,j)=>`<button type="button" class="chip" data-m="${j}">${esc(t)}</button>`).join('')}</div><textarea id="e_mid" placeholder="例：第一次自己談成廠房買賣，也終於開始運動">${esc(S.mid)}</textarea><div class="mcs"><span>顏色</span>${Object.entries(MC).map(([k,c])=>`<button type="button" data-mc="${k}" title="${c[5]}" aria-label="${c[5]}" aria-pressed="${(S.midC||'gold')===k}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('')}</div><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
+    $('ed').innerHTML=`<h2>我的 2026</h2><p class="tip">回頭看這一年，用一句話形容自己。可以是一個字、一個畫面，或最驕傲的一件事。</p><div class="chips">${MIDS.map((t,j)=>`<button type="button" class="chip" data-m="${j}" aria-pressed="${HAS(S.mid,t)}">${esc(t)}</button>`).join('')}</div><textarea id="e_mid" placeholder="例：第一次自己談成廠房買賣，也終於開始運動">${esc(S.mid)}</textarea><div class="mcs"><span>顏色</span>${Object.entries(MC).map(([k,c])=>`<button type="button" data-mc="${k}" title="${c[5]}" aria-label="${c[5]}" aria-pressed="${(S.midC||'gold')===k}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('')}</div><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
     $('e_mid').addEventListener('input',e=>{S.mid=e.target.value;grid();save()});
-    $('ed').querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{S.mid=MIDS[+b.dataset.m];grid();save();editor()}));
+    $('ed').querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{S.mid=TGT(S.mid,MIDS[+b.dataset.m]);grid();save();editor()}));
     $('ed').querySelectorAll('[data-mc]').forEach(b=>b.addEventListener('click',()=>{S.midC=b.dataset.mc;grid();save();editor()}));
     $('e_msh').addEventListener('change',e=>{S.midSh=e.target.checked;grid();save()});
   }else if(cur>=0){
@@ -337,7 +339,7 @@ function editor(){if(RO){roEd();return}
 <div class="row"><div><label class="f" for="e_c">分類</label><select id="e_c"><option value="">選分類</option>${ORD.map(i=>`<option value="${i}"${String(x.c)===String(i)?' selected':''}>${CAT[i]}</option>`).join('')}</select></div>
 <div><label class="f" for="e_m">哪個月做到的（選填）</label><select id="e_m"><option value="">選月份</option>${Array.from({length:12},(_,i)=>`<option value="${i+1}"${String(x.m)===String(i+1)?' selected':''}>${i+1} 月</option>`).join('')}</select></div></div>
 ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_cn" value="${esc(x.cn||'')}" placeholder="例：信仰、志工、寵物" style="margin-bottom:10px">`:''}<label class="share"><input type="checkbox" id="e_sh"${x.sh?' checked':''}> 與大家共享這一件</label>
-<label class="f" for="e_g">今年做到了什麼</label>${sg?`<div class="chips">${sg.map((t,j)=>`<button type="button" class="chip" data-j="${j}">${esc(t)}</button>`).join('')}</div><p class="tip">點建議直接帶入，再改成自己的數字。</p>`:''}<p class="tip">一句話就好，小事也算。有數字會更有感，例如「成交 3 件」「瘦了 4 公斤」。</p>
+<label class="f" for="e_g">今年做到了什麼</label>${sg?`<div class="chips">${sg.map((t,j)=>`<button type="button" class="chip" data-j="${j}" aria-pressed="${HAS(x.g,t)}">${esc(t)}</button>`).join('')}</div><p class="tip">建議可以複選，點一下加入、再點一下取消，帶入後可以直接改成自己的數字。</p>`:''}<p class="tip">一句話就好，小事也算。有數字會更有感，例如「成交 3 件」「瘦了 4 公斤」。</p>
 <textarea id="e_g" rows="2" placeholder="${esc(ph)}">${esc(x.g)}</textarea>
 <label class="f" style="margin-top:8px">做到什麼程度（選填）</label><div class="lv">${Object.entries(LV).map(([k,l])=>`<button type="button" data-lv="${k}" aria-pressed="${x.lv===k}">${l[0]} ${l[1]}</button>`).join('')}</div>
 <details class="more"${x.how||x.thx||x.nx?' open':''}><summary>回顧一下（選填，點開）</summary>
@@ -348,7 +350,7 @@ ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_
 <div class="nav" style="margin-top:10px"><button type="button" class="g" id="pv">上一格</button><button type="button" class="g up" id="upg">↑ 回宮格</button><button type="button" id="nx">下一格</button></div><div style="text-align:end;margin-top:10px"><button type="button" class="g" id="delc" style="min-height:36px;padding:4px 14px;font-size:13px;color:#b5452f;border-color:#efc9bf">${S.cells.length>8?'刪除這格':'清空這格'}</button></div>`;
     ['c','m','g','how','thx'].forEach(k=>$('e_'+k).addEventListener(k==='c'||k==='m'?'change':'input',e=>{x[k]=e.target.value;grid();save();if(k==='c')editor()}));
     if(x.c==='0'||x.c==='4')$('ed').appendChild(CB);
-    $('ed').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{x.g=sg[+b.dataset.j];grid();save();editor()}));
+    $('ed').querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{x.g=TGT(x.g,sg[+b.dataset.j]);grid();save();editor()}));
     $('ed').querySelectorAll('[data-lv]').forEach(b=>b.addEventListener('click',()=>{x.lv=x.lv===b.dataset.lv?'':b.dataset.lv;grid();save();editor()}));
     $('ed').querySelectorAll('[data-nx]').forEach(b=>b.addEventListener('click',()=>{x.nx=x.nx===b.dataset.nx?'':b.dataset.nx;save();editor()}));
     $('e_cn')&&$('e_cn').addEventListener('input',e=>{x.cn=e.target.value;grid();save()});
@@ -420,7 +422,7 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   const show=u=>{U=u;
     if(!u){$('auth').innerHTML='<button type="button" id="login2">用 Google 帳號登入</button><span class="tip" style="margin:0">登入後存雲端，換手機也看得到，也能和大家共享。</span>';$('login2').addEventListener('click',signIn);$('tabs').hidden=true;view('mine');return}
     $('auth').innerHTML=`${u.photoURL?`<img src="${esc(u.photoURL)}" alt="">`:''}<span>${esc(u.displayName||u.email)}</span><button type="button" class="g" id="logout">登出</button>`;
-    $('logout').addEventListener('click',()=>au.signOut());if(!UQ){$('auth').insertAdjacentHTML('beforeend','<button type="button" id="shr">🔗 分享我的宮格</button>');$('shr').addEventListener('click',async()=>{const l=location.origin+location.pathname+'?u='+u.uid;try{await navigator.clipboard.writeText(l);$('msg').textContent='已複製分享連結，只會顯示你勾了「共享」的項目。'}catch(e){$('msg').textContent=l}})}prog();$('tabs').hidden=false;
+    $('logout').addEventListener('click',()=>au.signOut());if(!UQ){$('auth').insertAdjacentHTML('beforeend','<button type="button" id="shr">🔗 分享我的宮格</button>');$('shr').addEventListener('click',async()=>{const l=location.origin+location.pathname+'?u='+u.uid;try{await navigator.clipboard.writeText(l);$('shr').classList.add('done');$('shr').textContent='✓ 已複製連結，可貼到 LINE';$('msg').textContent='已複製分享連結，只會顯示你勾了「共享」的項目。'}catch(e){$('msg').textContent=l}})}prog();$('tabs').hidden=false;
     if(UQ)db.doc('shared/'+UQ).get().then(d=>roSet((d.exists&&d.data().R26)||null)).catch(()=>ROT('Mac 核准你之後，就能看到同仁分享的宮格。'));else db.doc('users/'+u.uid).get().then(d=>{const dt=d.exists?d.data():{},c=dt.R26;
       if(c&&c.cells){S=c;$('name').value=S.name||'';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cur=-1;grid();editor();$('msg').textContent='已載入雲端資料。'}
       else{if(!S.name){S.name=(dt.S&&dt.S.name)||u.displayName||'';$('name').value=S.name;ttl()}push()}});
