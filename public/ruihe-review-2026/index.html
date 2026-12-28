@@ -191,6 +191,9 @@ h1{font-size:26px}
 .cell.mid{border-radius:14px}.cell.mid::before{inset:4px;border-radius:11px}
 .wall{grid-template-columns:minmax(0,1fr)}
 }
+.ro .hello,.ro .steps,.ro .lock,.ro .prog,.ro .legend,.ro #addc,.ro .bar,.ro .top label,.ro #tabs,.ro #next27,.ro .add{display:none!important}.ro .cell.empty>*{display:none}.ro .cell.empty{cursor:default;opacity:.45}.ro .cell .ck{pointer-events:none}.ro .ed p.rg{white-space:pre-line;font-weight:700;font-size:17px;margin:0 0 8px}.ro .ed ul{margin:6px 0;padding-left:18px}
+.gol{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:700;color:#c9452c;text-decoration:none}
+#shr{background:var(--card);border:1px solid var(--line)}
 [hidden]{display:none!important}
 .lv{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
 .lv button{min-height:38px;padding:6px 12px;font-size:14px;font-weight:500;background:var(--card);border:1px solid var(--line)}
@@ -223,6 +226,7 @@ h1{font-size:26px}
 <div class="tabs" id="tabs" hidden role="tablist"><button type="button" data-v="mine" aria-selected="true">我的盤點</button><button type="button" data-v="wall" aria-selected="false">大家的 2026</button><button type="button" data-v="admin" aria-selected="false" hidden id="tadmin">管理</button></div>
 <section id="v_wall" hidden><div class="wall" id="wall"></div></section>
 <section id="v_admin" hidden><h2 style="font-size:20px;margin:16px 0 0">待核准</h2><div class="adm" id="reqs"></div><h2 style="font-size:20px;margin:20px 0 0">已核准同仁</h2><div class="adm" id="mems"></div></section>
+<div class="note" id="rohd" hidden></div>
 <section id="v_mine">
 <div class="prog" id="prog"></div>
 <div class="legend" id="legend"></div>
@@ -284,7 +288,7 @@ const fresh=()=>({name:'',mid:'',midC:'gold',cells:Array.from({length:8},(_,i)=>
 let S=fresh(),cur=-1;
 try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.cells)S=o}catch(e){}
 if(!S.name){try{const o=JSON.parse(localStorage.getItem('ruihe-goal-2027-grid')||'null');if(o&&o.name)S.name=o.name}catch(e){}}
-const ttl=()=>{const n=(S.name||'').trim();$('nW').textContent=n?n+' 的 ':''};
+const ttl=()=>{const n=((RO||S).name||'').trim();$('nW').textContent=n?n+' 的 ':''};
 $('name').value=S.name||'';
 let cloud=null;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}$('msg').textContent=cloud?'同步中…':'已自動存在這台裝置。';cloud&&cloud.save()};
@@ -298,7 +302,12 @@ function legend(){prog();$('legend').innerHTML=ORD.map(i=>[CAT[i],i]).map(([c,i]
 const LNS=x=>String(x.g||'').split('\n').map(t=>t.trim()).filter(Boolean);
 const BD=x=>{const l=LV[x.lv];if(!l&&!x.m)return '';return `<span class="bd l${x.lv||'n'}">${l?l[0]+' '+l[1]:''}${l&&x.m?' · ':''}${x.m?x.m+' 月':''}</span>`};
 const SHI='<span class="sh" title="已共享"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Zm7 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM2 19c0-3 3-5 7-5s7 2 7 5v1H2v-1Zm15.5 1v-1c0-1.6-.7-3-1.9-4 .4-.1.9-.1 1.4-.1 3 0 5 1.6 5 4v1h-4.5Z"/></svg><i>共享</i></span>';
-function grid(){
+let RO=null;const CS=()=>S,UQ=new URLSearchParams(location.search).get('u');
+if(UQ){RO={name:'',mid:'',midC:'',cells:Array.from({length:8},blank)};document.body.classList.add('ro')}
+const ROT=h=>{$('rohd').hidden=false;$('rohd').innerHTML=h+` <a class="gol" href="${location.pathname}">寫我自己的 2026 達成盤點 →</a>`};
+if(UQ)ROT('🔒 請先按上方「用 Google 帳號登入」，就能看到這份宮格（需要 Mac 核准）。');
+const roSet=p=>{if(!p||!((p.items&&p.items.length)||p.mid)){ROT('這位同仁還沒有共享任何項目。');return}RO={name:p.name||'',mid:p.mid||'（未共享）',midC:p.midC||'',cells:(p.items||[]).map(x=>Object.assign({},x,{sh:false}))};while(RO.cells.length<8)RO.cells.push(blank());cur=-1;grid();editor();document.title=(p.name||'')+' 的 2026 達成盤點';ROT(`只顯示 <b>${esc(p.name||'')}</b> 勾了「共享」的項目，點格子可以看細節。`)};
+function grid(){const S=RO||CS();
   legend();{const n=S.cells.length+1,Z='零一二三四五六七八九十';$('nX').textContent=n<=10?Z[n]:n<20?'十'+Z[n-10]:String(n)}ttl();
   let h='';
   for(let p=0;p<9;p++){
@@ -308,9 +317,9 @@ function grid(){
   for(let i=8;i<S.cells.length;i++)h+=cellH(i);
   $('grid').innerHTML=h;
 }
-function cellH(i){const x=S.cells[i],hv=!!x.g;const bg=x.c!==''?`background:var(--c${x.c})`:'';
+function cellH(i){const S=RO||CS();const x=S.cells[i],hv=!!x.g;const bg=x.c!==''?`background:var(--c${x.c})`:'';
   return `<div role="button" tabindex="0" class="cell${hv?'':' empty'}${cur===i?' on':''}${hv&&(x.lv==='a'||x.lv==='b')?' lv'+x.lv:''}" data-i="${i}" style="${bg}">${x.sh&&hv?SHI:''}<span class="cat">${x.c!==''?esc(CL(x)):'第 '+(i+1)+' 件'}</span><span class="g">${hv?esc(x.g):(x.c!==''?'點我選建議':'點這裡填寫')}</span>${hv&&x.how&&x.how.trim()?`<span class="hw">💡 ${esc(x.how.trim().split('\n')[0])}</span>`:''}${hv?BD(x):''}</div>`}
-function editor(){
+function editor(){if(RO){roEd();return}
   if(cur===99){
     $('ed').innerHTML=`<h2>我的 2026</h2><p class="tip">回頭看這一年，用一句話形容自己。可以是一個字、一個畫面，或最驕傲的一件事。</p><div class="chips">${MIDS.map((t,j)=>`<button type="button" class="chip" data-m="${j}">${esc(t)}</button>`).join('')}</div><textarea id="e_mid" placeholder="例：第一次自己談成廠房買賣，也終於開始運動">${esc(S.mid)}</textarea><div class="mcs"><span>顏色</span>${Object.entries(MC).map(([k,c])=>`<button type="button" data-mc="${k}" title="${c[5]}" aria-label="${c[5]}" aria-pressed="${(S.midC||'gold')===k}" style="background:linear-gradient(135deg,${c[0]},${c[2]})"></button>`).join('')}</div><label class="share"><input type="checkbox" id="e_msh"${S.midSh?' checked':''}> 與大家共享這句話</label><div class="nav" style="margin-top:10px"><button type="button" class="g up" id="upg">↑ 回宮格</button><span></span><button type="button" id="nx">下一格</button></div>`;
     $('e_mid').addEventListener('input',e=>{S.mid=e.target.value;grid();save()});
@@ -345,9 +354,12 @@ ${x.c==='8'?`<label class="f" for="e_cn">自訂分類名稱</label><input id="e_
   $('upg')&&$('upg').addEventListener('click',()=>$('grid').scrollIntoView({block:'start'}));
   $('nx').addEventListener('click',()=>go(cur===99?0:cur>=S.cells.length-1?99:cur+1));
 }
+function roEd(){const S=RO;if(cur<0){$('ed').innerHTML='<p class="tip" style="margin:0">👉 點任何一格，看這件事是怎麼做到的。</p>';return}
+  let h;if(cur===99)h=`<h2>我的 2026</h2><p class="rg">${esc(S.mid)}</p>`;else{const x=S.cells[cur],l=LV[x.lv];h=`<h2>${esc(CL(x)||'')}</h2><p class="rg">${esc(x.g)}</p>${l||x.m?`<p>${l?l[0]+' '+l[1]:''}${l&&x.m?'　':''}${x.m?x.m+' 月做到':''}</p>`:''}${x.how?`<p>💡 <b>怎麼做到的：</b>${esc(x.how)}</p>`:''}${x.nx&&NX[x.nx]?`<p>→ ${NX[x.nx]}</p>`:''}`}
+  $('ed').innerHTML=h+'<div class="nav" style="margin-top:10px"><button type="button" class="g" id="upg">↑ 回宮格</button></div>';$('upg').addEventListener('click',()=>$('grid').scrollIntoView({block:'start'}))}
 function go(i){cur=i;grid();editor();$('ed').scrollIntoView({block:matchMedia('(max-width:600px)').matches?'start':'nearest'})}
 $('addc').addEventListener('click',()=>{for(let k=0;k<3;k++)S.cells.push(blank());save();go(S.cells.length-3)});
-$('grid').addEventListener('click',e=>{const b=e.target.closest('.cell');if(b)go(+b.dataset.i)});
+$('grid').addEventListener('click',e=>{if(RO){const c=e.target.closest('.cell');if(c&&!c.classList.contains('empty'))go(+c.dataset.i);return}const b=e.target.closest('.cell');if(b)go(+b.dataset.i)});
 $('grid').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches('div.cell')){e.preventDefault();go(+e.target.dataset.i)}});
 $('name').addEventListener('input',e=>{S.name=e.target.value;ttl();save()});
 const KK=KEY+'-calc',KI=['k_biz','k_deal','k_pct','k_gr'];
@@ -391,7 +403,7 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   const RK={a:0,b:1,c:2,d:3};
   const IT=x=>{const tag=`<i style="background:var(--c${/^\d+$/.test(x.c)?x.c:0})">${esc(x.c==='8'?(x.cn||'自訂'):(CAT[x.c]||'未分類'))}</i>`,l=LV[x.lv],row=`${tag}<span class="pg">${esc(LNS(x).join('、'))}</span>${l?`<span class="lvt v${x.lv}">${l[0]} ${l[1]}</span>`:''}${x.m?`<small>${esc(x.m)}月</small>`:''}`,T=x.lv==='a'?' class="top"':x.lv==='b'?' class="win"':'',q=(x.how?`<span class="pq"><b>💡</b> ${esc(x.how)}</span>`:'')+(x.nx&&NX[x.nx]?`<span class="pq"><b>→</b> ${NX[x.nx]}</span>`:'');return q?`<li${T}><details><summary>${row}<em>＋</em></summary><div class="pqs">${q}</div></details></li>`:`<li${T}><div class="pr">${row}</div></li>`};
   const WIN=p=>(p.items||[]).filter(x=>x.lv==='a'||x.lv==='b');
-  const card=p=>{const it=(p.items||[]).slice().sort((a,b)=>(RK[a.lv]??9)-(RK[b.lv]??9));return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 件</span>${WIN(p).length?`<span class="pw">🏆 達成 ${WIN(p).length}</span>`:''}${p.mid?`<span class="mid" style="${(c=>`border-left-color:${c[3]};background:linear-gradient(135deg,${c[0]}55,${c[1]}66)`)(MC[p.midC]||MC.gold)}">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的項目</li>'}</ul></details>`};
+  const card=p=>{const it=(p.items||[]).slice().sort((a,b)=>(RK[a.lv]??9)-(RK[b.lv]??9));return `<details class="pc"><summary><h3>${esc(p.name||p.email||'')}</h3><span class="pn">${it.length} 件</span>${WIN(p).length?`<span class="pw">🏆 達成 ${WIN(p).length}</span>`:''}${p.mid?`<span class="mid" style="${(c=>`border-left-color:${c[3]};background:linear-gradient(135deg,${c[0]}55,${c[1]}66)`)(MC[p.midC]||MC.gold)}">${esc(p.mid)}</span>`:''}</summary><ul>${it.map(IT).join('')||'<li class="pr">還沒有共享的項目</li>'}</ul><a class="gol" href="?u=${esc(p.id)}">開宮格 →</a></details>`};
   cloud={save(){clearTimeout(t);t=setTimeout(push,800)},
     wall(){$('wall').innerHTML='<p class="tip">讀取中…</p>';db.collection('shared').get().then(q=>{const a=q.docs.map(d=>Object.assign({id:d.id},d.data().R26||{})).filter(p=>(p.items&&p.items.length)||p.mid);const hof=a.flatMap(p=>WIN(p).map(x=>({n:p.name||p.email||'',t:LNS(x).join('、'),lv:x.lv,m:+x.m||0}))).sort((x,y)=>RK[x.lv]-RK[y.lv]||y.m-x.m).slice(0,10);$('wall').innerHTML=a.length?(hof.length?`<div class="hof"><h3>🎉 2026 成就榜</h3><ul>${hof.map(o=>`<li class="${o.lv==='a'?'big':''}"><b>${esc(o.n)}</b><span>${LV[o.lv][0]} ${esc(o.t)}</span><small>${o.m?o.m+' 月':''}</small></li>`).join('')}</ul></div>`:'')+a.map(card).join(''):'<p class="note">還沒有人共享 2026 盤點。</p>'}).catch(()=>{$('wall').innerHTML='<p class="note">Mac 核准你之後，這裡就會出現大家共享的 2026 盤點。</p>'})},
     admin(){db.collection('requests').get().then(q=>{$('reqs').innerHTML=q.docs.map(d=>{const r=d.data();return `<div><span>${esc(r.name||'')}　${esc(d.id)}</span><span><button type="button" data-ok="${esc(d.id)}">核准</button> <button type="button" class="g" data-no="${esc(d.id)}">略過</button></span></div>`}).join('')||'<p class="tip">沒有待核准的人。</p>'});
@@ -403,8 +415,8 @@ if(window.firebase&&FB.apiKey.indexOf('__')<0){
   const show=u=>{U=u;
     if(!u){$('auth').innerHTML='<button type="button" id="login2">用 Google 帳號登入</button><span class="tip" style="margin:0">登入後存雲端，換手機也看得到，也能和大家共享。</span>';$('login2').addEventListener('click',signIn);$('tabs').hidden=true;view('mine');return}
     $('auth').innerHTML=`${u.photoURL?`<img src="${esc(u.photoURL)}" alt="">`:''}<span>${esc(u.displayName||u.email)}</span><button type="button" class="g" id="logout">登出</button>`;
-    $('logout').addEventListener('click',()=>au.signOut());prog();$('tabs').hidden=false;
-    db.doc('users/'+u.uid).get().then(d=>{const dt=d.exists?d.data():{},c=dt.R26;
+    $('logout').addEventListener('click',()=>au.signOut());if(!UQ){$('auth').insertAdjacentHTML('beforeend','<button type="button" id="shr">🔗 分享我的宮格</button>');$('shr').addEventListener('click',async()=>{const l=location.origin+location.pathname+'?u='+u.uid;try{await navigator.clipboard.writeText(l);$('msg').textContent='已複製分享連結，只會顯示你勾了「共享」的項目。'}catch(e){$('msg').textContent=l}})}prog();$('tabs').hidden=false;
+    if(UQ)db.doc('shared/'+UQ).get().then(d=>roSet((d.exists&&d.data().R26)||null)).catch(()=>ROT('Mac 核准你之後，就能看到同仁分享的宮格。'));else db.doc('users/'+u.uid).get().then(d=>{const dt=d.exists?d.data():{},c=dt.R26;
       if(c&&c.cells){S=c;$('name').value=S.name||'';try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cur=-1;grid();editor();$('msg').textContent='已載入雲端資料。'}
       else{if(!S.name){S.name=(dt.S&&dt.S.name)||u.displayName||'';$('name').value=S.name;ttl()}push()}});
     db.doc('members/'+u.email).get().then(d=>{if(!d.exists)db.doc('requests/'+u.email).set({name:S.name||u.displayName||'',at:TS()}).catch(()=>{})}).catch(()=>{});
